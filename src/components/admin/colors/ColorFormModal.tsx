@@ -1,5 +1,6 @@
 ﻿import { X, Check } from "lucide-react";
 import type { Color } from "@/types";
+import { exitWithGhost } from "@/lib/motion";
 
 interface ColorFormData {
   name: string;
@@ -37,16 +38,17 @@ export function ColorFormModal({
   if (!showModal) return null;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto">
+    <div ref={exitWithGhost} className="fixed inset-0 z-50 overflow-y-auto">
       <div className="flex min-h-full items-center justify-center p-4">
         <button
           type="button"
           aria-label="Đóng modal"
-          className="fixed inset-0 bg-zinc-950 bg-opacity-25"
+          data-no-press
+          className="motion-backdrop fixed inset-0 bg-zinc-950 bg-opacity-25"
           onClick={onClose}
         />
 
-        <div className="relative bg-gray-800 rounded-xl shadow-xl w-full max-w-md p-6">
+        <div className="motion-dialog relative bg-gray-800 rounded-xl shadow-xl w-full max-w-md p-6">
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-lg font-semibold text-white">
               {editingColor ? "Cập nhật màu sắc" : "Thêm màu mới"}

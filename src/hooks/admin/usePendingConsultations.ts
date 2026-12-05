@@ -50,13 +50,16 @@ function pendingConsultationsReducer(
   }
 }
 
-export function usePendingConsultations() {
+/** `enabled` is false for accounts that may not see consultations (the API would answer 403). */
+export function usePendingConsultations(enabled = true) {
   const [{ pendingCount, loading, error }, dispatch] = useReducer(
     pendingConsultationsReducer,
     initialPendingConsultationsState
   );
 
   const fetchPendingCount = useCallback(async () => {
+    if (!enabled) return;
+
     if (!getAdminToken()) {
       dispatch({ type: "NO_TOKEN" });
       return;
@@ -96,7 +99,7 @@ export function usePendingConsultations() {
         payload: err instanceof Error ? err.message : "Unknown error occurred",
       });
     }
-  }, []);
+  }, [enabled]);
 
   useEffect(() => {
     fetchPendingCount();

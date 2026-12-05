@@ -1,4 +1,5 @@
 import { Trash2 } from "lucide-react";
+import { exitWithGhost } from "@/lib/motion";
 
 interface CapacityDeleteModalProps {
   showModal: boolean;
@@ -20,8 +21,8 @@ export function CapacityDeleteModal({
   if (!showModal) return null;
 
   return (
-    <div className="fixed inset-0 bg-zinc-950 bg-opacity-50 flex items-center justify-center p-4 z-50">
-      <div className="bg-gray-800 rounded-lg max-w-md w-full">
+    <div ref={exitWithGhost} className="motion-backdrop fixed inset-0 bg-zinc-950 bg-opacity-50 flex items-center justify-center p-4 z-50">
+      <div className="motion-dialog bg-gray-800 rounded-lg max-w-md w-full">
         <div className="p-6">
           <div className="flex items-center justify-center mb-4">
             <div className="size-12 bg-gray-700 rounded-full flex items-center justify-center">

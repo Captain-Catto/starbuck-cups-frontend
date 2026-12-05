@@ -85,3 +85,150 @@ body {
   opacity: 0;
   transform: scale(0.8);
 }
+
+
+/* ───────────────────────── Motion (hiệu ứng chuyển động) ─────────────────────────
+   Bộ chung của cả web, tự viết – không cài thư viện animation. Component dùng qua src/lib/motion.ts.
+   Cần hiệu ứng mới thì thêm vào đây, không viết @keyframes riêng trong trang.
+   Hiệu ứng "vào" dùng fill-mode backwards: chạy xong không để lại transform (transform còn lại sẽ làm
+   phần tử position:fixed bên trong bị đặt sai chỗ). */
+:root {
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-soft: cubic-bezier(0.4, 0, 1, 1);
+  /* Lò xo: vượt ~5% rồi dừng. Dòng này do springEasing() trong src/lib/motion.ts tạo ra; trình duyệt
+     không hỗ trợ linear() thì dùng ease thường. */
+  --ease-spring: linear(0, 0.027, 0.096, 0.191, 0.3, 0.413, 0.523, 0.625, 0.717, 0.796, 0.863, 0.917, 0.959, 0.992, 1.015, 1.031, 1.04, 1.045, 1.046, 1.044, 1.041, 1.036, 1.031, 1.026, 1.021, 1.016, 1.012, 1.009, 1.006, 1.003, 1.002, 1, 0.999, 0.998, 0.998, 0.998, 0.998, 0.998, 0.998, 0.998, 1);
+  --motion-fast: 150ms;
+  --motion-base: 220ms;
+  --motion-slow: 300ms;
+}
+
+@layer base {
+  /* Màu khi rê chuột chuyển mượt; nút lún nhẹ khi bấm, nhả ra nảy lại (scale – cộng thêm vào transform
+     sẵn có). Class transition-* của từng trang vẫn thắng vì là utility. */
+  :where(button, a, summary, [role="button"]) {
+    transition:
+      color var(--motion-fast) ease,
+      background-color var(--motion-fast) ease,
+      border-color var(--motion-fast) ease,
+      box-shadow var(--motion-fast) ease,
+      opacity var(--motion-fast) ease,
+      scale var(--motion-slow) var(--ease-spring);
+  }
+  :where(button:not(:disabled):not([data-no-press])):active {
+    scale: 0.97;
+    transition-duration: 60ms;
+  }
+  /* Menu <details>: phần nội dung bật ra khi mở. */
+  :where(details[open] > :not(summary)) {
+    animation: motion-pop-in var(--motion-fast) var(--ease-out-soft) backwards;
+  }
+}
+
+@keyframes motion-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes motion-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes motion-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+}
+@keyframes motion-dialog-out {
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+@keyframes motion-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+}
+@keyframes motion-pop-up-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.97);
+  }
+}
+@keyframes motion-zoom-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+@keyframes motion-slide-in-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes motion-slide-out-right {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Bản sao đang chạy hiệu ứng đóng (exitWithGhost): nhìn thấy nhưng không chặn bấm. */
+[data-closing] {
+  pointer-events: none;
+}
+/* Nền tối sau hộp thoại. */
+.motion-backdrop {
+  animation: motion-fade-in var(--motion-base) ease-out backwards;
+}
+.motion-backdrop[data-closing],
+[data-closing] .motion-backdrop {
+  animation: motion-fade-out var(--motion-fast) var(--ease-in-soft) forwards;
+}
+/* Hộp thoại: nhích lên và nảy vào chỗ. */
+.motion-dialog {
+  animation: motion-dialog-in var(--motion-slow) var(--ease-spring) backwards;
+}
+[data-closing] .motion-dialog {
+  animation: motion-dialog-out var(--motion-fast) var(--ease-in-soft) forwards;
+}
+/* Ngăn kéo trượt từ cạnh phải (menu trên điện thoại, giỏ hàng). */
+.motion-drawer {
+  animation: motion-slide-in-right var(--motion-slow) var(--ease-out-soft) backwards;
+}
+[data-closing] .motion-drawer {
+  animation: motion-slide-out-right var(--motion-base) var(--ease-in-soft) forwards;
+}
+/* Menu / dropdown / tip mở xuống (pop) hoặc mở lên (pop-up). */
+.motion-pop {
+  transform-origin: top;
+  animation: motion-pop-in var(--motion-fast) var(--ease-out-soft) backwards;
+}
+.motion-pop-up {
+  transform-origin: bottom;
+  animation: motion-pop-up-in var(--motion-fast) var(--ease-out-soft) backwards;
+}
+/* Ảnh toàn màn hình. */
+.motion-zoom {
+  animation: motion-zoom-in var(--motion-base) var(--ease-out-soft) backwards;
+}
+
+/* Máy bật "giảm chuyển động": không hiệu ứng, mọi thứ hiện / mất ngay. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  :where(button):active {
+    scale: none;
+  }
+}

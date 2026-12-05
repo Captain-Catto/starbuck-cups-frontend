@@ -1,4 +1,5 @@
 import { Phone, Plus, X, Edit } from "lucide-react";
+import { exitWithGhost } from "@/lib/motion";
 
 export function PhoneManagerLoading() {
   return (
@@ -96,8 +97,8 @@ export function DeletePhoneModal({
   }
 
   return (
-    <div className="fixed inset-0 bg-zinc-950 bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-gray-800 border border-gray-700 p-6 rounded-lg shadow-xl max-w-md w-full mx-4">
+    <div ref={exitWithGhost} className="motion-backdrop fixed inset-0 bg-zinc-950 bg-opacity-50 flex items-center justify-center z-50">
+      <div className="motion-dialog bg-gray-800 border border-gray-700 p-6 rounded-lg shadow-xl max-w-md w-full mx-4">
         <h3 className="text-lg font-semibold mb-2 text-white">Xác nhận xóa</h3>
         <p className="text-gray-300 mb-4">
           Bạn có chắc chắn muốn xóa số điện thoại này? Hành động này không thể

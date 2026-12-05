@@ -2,6 +2,8 @@ import { memo } from "react";
 import { Edit2, Trash2, Eye, EyeOff, Package } from "lucide-react";
 import type { Category } from "@/types";
 import { TableSkeletonRows } from "@/components/admin/TableSkeletonRows";
+import { useRole } from "@/hooks/useRole";
+import { PERMISSIONS } from "@/lib/permissions";
 
 interface CategoryWithCount extends Category {
   _count?: {
@@ -34,6 +36,9 @@ const CategoryRow = memo(function CategoryRow({
   onDelete,
   onToggleStatus,
 }: CategoryRowProps) {
+  // View-only accounts see the rows but not the edit / toggle / delete controls
+  const { can } = useRole();
+  const canManage = can(PERMISSIONS.CATALOG_MANAGE);
   const isToggling = actionLoading === `toggle-${category.id}`;
   const isDeleting = actionLoading === `delete-${category.id}`;
   const descriptionText = category.description
@@ -48,9 +53,9 @@ const CategoryRow = memo(function CategoryRow({
     <tr
       role="button"
       tabIndex={0}
-      className="hover:bg-gray-700 cursor-pointer"
-      onClick={() => onEdit(category)}
-      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onEdit(category)}
+      className={`hover:bg-gray-700 ${canManage ? "cursor-pointer" : ""}`}
+      onClick={() => canManage && onEdit(category)}
+      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && canManage && onEdit(category)}
     >
       <td className="px-6 py-4">
         <div className="text-sm font-medium text-white">{category.name}</div>
@@ -84,7 +89,7 @@ const CategoryRow = memo(function CategoryRow({
         {new Date(category.createdAt).toLocaleDateString("vi-VN")}
       </td>
       <td className="px-6 py-4 text-right text-sm font-medium">
-        <div className="flex items-center justify-end gap-2">
+        <div className={`flex items-center justify-end gap-2 ${canManage ? "" : "hidden"}`}>
           <button type="button"
             onClick={(e) => { e.stopPropagation(); onEdit(category); }}
             className="text-white hover:bg-gray-600 p-1 rounded transition-colors cursor-pointer"

@@ -6,6 +6,7 @@ import { X, Upload, Image as ImageIcon } from "lucide-react";
 import { toast } from "sonner";
 import type { RootState } from "@/store";
 import OptimizedImage from "@/components/OptimizedImage";
+import { exitWithGhost } from "@/lib/motion";
 
 interface UploadModalProps {
   onClose: () => void;
@@ -105,8 +106,8 @@ export function UploadModal({ onClose, onSuccess }: UploadModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 bg-zinc-950 bg-opacity-50 flex items-center justify-center p-4 z-50">
-      <div className="bg-gray-800 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+    <div ref={exitWithGhost} className="motion-backdrop fixed inset-0 bg-zinc-950 bg-opacity-50 flex items-center justify-center p-4 z-50">
+      <div className="motion-dialog bg-gray-800 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         <form onSubmit={handleSubmit}>
           {/* Header */}
           <div className="flex items-center justify-between p-6 border-b border-gray-700">

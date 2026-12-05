@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { useAppSelector } from "@/store";
+import { getAdminToken } from "@/lib/admin-token";
 
 interface Customer {
   id: string;
@@ -292,7 +293,6 @@ export function CustomerInfoManager({
     isVip: customer.isVip || false,
   });
 
-  const token = useAppSelector((state) => state.auth.token);
 
   const handleFieldChange = useCallback((
     field: keyof CustomerFormData,
@@ -315,6 +315,7 @@ export function CustomerInfoManager({
   }, [customer]);
 
   const handleUpdate = useCallback(async () => {
+    const token = getAdminToken();
     if (!token || !formData.fullName.trim()) return;
     try {
       const response = await fetch(`/api/admin/customers/${customer.id}`, {
@@ -342,7 +343,7 @@ export function CustomerInfoManager({
         error instanceof Error ? error.message : "Có lỗi xảy ra khi cập nhật thông tin khách hàng"
       );
     }
-  }, [token, formData, customer.id, onCustomerUpdate]);
+  }, [formData, customer.id, onCustomerUpdate]);
 
   return (
     <div className="bg-gray-800 rounded-lg border border-gray-700 p-6">

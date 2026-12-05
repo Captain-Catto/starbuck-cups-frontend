@@ -31,6 +31,7 @@ export function useCustomerSearch() {
 
     if (!hasToken) {
 
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch on mount: the load callback sets its loading state when the request starts
       setCustomers([]);
       setLoadingCustomers(false);
       return;

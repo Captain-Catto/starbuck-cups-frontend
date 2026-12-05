@@ -2,7 +2,7 @@
 
 import "swiper/css";
 import "swiper/css/pagination";
-import React, { useEffect, useState } from "react";
+import React, { useSyncExternalStore } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Pagination } from "swiper/modules";
 import OptimizedImage from "@/components/OptimizedImage";
@@ -21,11 +21,12 @@ interface SwiperCarouselProps {
 }
 
 export default function SwiperCarousel({ images }: SwiperCarouselProps) {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  // false on the server and during hydration, true afterwards
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
 
   if (images.length === 0) return <div className="size-full bg-zinc-900" />;
 

@@ -9,6 +9,8 @@ import {
   EffectSettings,
   RedEnvelopeSettings,
   SnowSettings,
+  SantaSettings,
+  EffectType,
 } from "@/store/effectSettingsSlice";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
@@ -19,6 +21,7 @@ import { Save, RefreshCw } from "lucide-react";
 // Sub-components import
 import { RedEnvelopeSettingsPanel } from "@/components/admin/settings/RedEnvelopeSettingsPanel";
 import { SnowSettingsPanel } from "@/components/admin/settings/SnowSettingsPanel";
+import { SantaSettingsPanel } from "@/components/admin/settings/SantaSettingsPanel";
 import {
   WatermarkSettingsPanel,
   ProductWatermarkSettings,
@@ -55,6 +58,7 @@ export default function SettingsPage() {
     intensity,
     redEnvelopeSettings,
     snowSettings,
+    santaSettings,
     excludedPaths,
     isLoading,
   } = useSelector((state: RootState) => state.effectSettings);
@@ -85,6 +89,7 @@ export default function SettingsPage() {
 
   useEffect(() => {
     dispatch(fetchEffectSettings());
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch on mount: the load callback sets its loading state when the request starts
     fetchWatermarkSettings();
   }, [dispatch]);
 
@@ -94,6 +99,7 @@ export default function SettingsPage() {
     intensity,
     redEnvelopeSettings,
     snowSettings,
+    santaSettings,
     excludedPaths,
   };
 
@@ -189,7 +195,17 @@ function SettingsForm({
     }));
   };
 
-  const toggleEffect = (effect: "snow" | "redEnvelope") => {
+  const updateSanta = (key: keyof SantaSettings, value: number) => {
+    setLocalSettings((prev) => ({
+      ...prev,
+      santaSettings: {
+        ...prev.santaSettings!,
+        [key]: value,
+      },
+    }));
+  };
+
+  const toggleEffect = (effect: EffectType) => {
     setLocalSettings((prev) => {
       const current = prev.activeEffects || [];
       const isActive = current.includes(effect);
@@ -223,7 +239,7 @@ function SettingsForm({
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Cấu hình Hiệu ứng</h1>
           <p className="text-gray-500 mt-1">
-            Điều chỉnh hiệu ứng Lì xì và Tuyết rơi theo thời gian thực
+            Điều chỉnh hiệu ứng Lì xì, Tuyết rơi và Ông già Noel theo thời gian thực
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -284,6 +300,15 @@ function SettingsForm({
           snowSettings={localSettings.snowSettings}
           toggleEffect={toggleEffect}
           updateSnow={updateSnow}
+        />
+
+        {/* Santa's sleigh */}
+        <SantaSettingsPanel
+          enabled={localSettings.enabled}
+          activeEffects={localSettings.activeEffects}
+          santaSettings={localSettings.santaSettings}
+          toggleEffect={toggleEffect}
+          updateSanta={updateSanta}
         />
       </div>
 

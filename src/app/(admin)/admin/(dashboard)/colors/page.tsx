@@ -7,8 +7,11 @@ import { SearchFilter } from "@/components/admin/SearchFilter";
 import { ColorsTable } from "@/components/admin/colors/ColorsTable";
 import { ColorFormModal } from "@/components/admin/colors/ColorFormModal";
 import { ColorConfirmModal } from "@/components/admin/colors/ColorConfirmModal";
+import { useRole } from "@/hooks/useRole";
+import { PERMISSIONS } from "@/lib/permissions";
 
 export default function ColorsManagement() {
+  const { can } = useRole();
   const {
     // Data
     filteredColors,
@@ -49,13 +52,15 @@ export default function ColorsManagement() {
         title="Quản lý màu sắc"
         description="Quản lý các màu sắc cho sản phẩm"
         action={
-          <button type="button"
+          can(PERMISSIONS.CATALOG_MANAGE) ? (
+            <button type="button"
             onClick={handleAddColor}
             className="inline-flex items-center gap-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors cursor-pointer"
           >
             <Plus className="size-4" />
             Thêm màu mới
           </button>
+          ) : undefined
         }
       />
 

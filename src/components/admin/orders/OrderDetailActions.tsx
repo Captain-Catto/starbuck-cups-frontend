@@ -7,6 +7,8 @@ import {
   Clock,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useRole } from "@/hooks/useRole";
+import { PERMISSIONS } from "@/lib/permissions";
 
 interface OrderDetailActionsProps {
   orderStatus: string;
@@ -112,9 +114,11 @@ export function OrderDetailActions({
     }
   };
 
+  const { can } = useRole();
   const availableActions = getAvailableActions(orderStatus);
 
-  if (availableActions.length === 0) {
+  // Status changes need orders.manage; the API refuses them otherwise
+  if (availableActions.length === 0 || !can(PERMISSIONS.ORDERS_MANAGE)) {
     return null;
   }
 

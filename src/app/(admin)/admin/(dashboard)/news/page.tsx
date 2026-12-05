@@ -11,6 +11,9 @@ import { LoadingState } from "@/components/admin/LoadingState";
 import { EmptyState } from "@/components/admin/EmptyState";
 import type { RootState } from "@/store";
 import type { News } from "@/types";
+import { useRole } from "@/hooks/useRole";
+import { PERMISSIONS } from "@/lib/permissions";
+import { getAdminAuthHeaders } from "@/lib/admin-token";
 
 export const dynamic = "force-dynamic";
 
@@ -60,15 +63,15 @@ function newsReducer(state: NewsState, action: NewsAction): NewsState {
 }
 
 export default function AdminNewsPage() {
+  const { can } = useRole();
   const router = useRouter();
   const [state, dispatch] = useReducer(newsReducer, initialNewsState);
   const { newsList, loading, error, deletingId, togglingId } = state;
 
-  const token = useSelector((state: RootState) => state.auth.token);
 
   const getAuthHeaders = useCallback((): Record<string, string> => {
-    return token ? { Authorization: `Bearer ${token}` } : {};
-  }, [token]);
+    return getAdminAuthHeaders();
+  }, []);
 
   const fetchNews = useCallback(async () => {
     try {
@@ -149,13 +152,15 @@ export default function AdminNewsPage() {
         title="Quản lý Bài viết"
         description="Tạo và quản lý nội dung tin tức, blog để tăng SEO"
         action={
-          <button type="button"
+          can(PERMISSIONS.NEWS_MANAGE) ? (
+            <button type="button"
             onClick={() => router.push("/admin/news/new")}
             className="inline-flex items-center gap-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors cursor-pointer"
           >
             <Plus className="size-4" />
             Thêm bài viết
           </button>
+          ) : undefined
         }
       />
 
@@ -205,7 +210,7 @@ export default function AdminNewsPage() {
                     {new Date(news.createdAt).toLocaleDateString("vi-VN")}
                   </td>
                   <td className="px-6 py-4">
-                    <div className="flex items-center justify-end gap-2">
+                    <div className={`flex items-center justify-end gap-2 ${can(PERMISSIONS.NEWS_MANAGE) ? "" : "hidden"}`}>
                       <button type="button"
                         onClick={(e) => { e.stopPropagation(); handleToggleStatus(news); }}
                         disabled={togglingId === news.id}

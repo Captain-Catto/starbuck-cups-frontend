@@ -2,6 +2,8 @@
 
 import { PromotionalBanner } from "@/hooks/admin/usePromotionalBanner";
 import { Edit, Trash2, Eye, EyeOff, Calendar, Link as LinkIcon } from "lucide-react";
+import { useRole } from "@/hooks/useRole";
+import { PERMISSIONS } from "@/lib/permissions";
 
 interface BannerCardProps {
   banner: PromotionalBanner;
@@ -18,6 +20,9 @@ export function BannerCard({
   onToggleActive,
   formatDate,
 }: BannerCardProps) {
+  const { can } = useRole();
+  const canManage = can(PERMISSIONS.BANNERS_MANAGE);
+
   return (
     <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden hover:border-gray-600 transition-colors">
       {/* Header with Priority Badge */}
@@ -39,7 +44,7 @@ export function BannerCard({
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className={`flex items-center gap-2 ${canManage ? "" : "hidden"}`}>
           <button type="button"
             onClick={() => onToggleActive(banner)}
             className="p-2 text-gray-400 hover:text-white hover:bg-gray-700 rounded transition-colors"

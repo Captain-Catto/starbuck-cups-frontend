@@ -9,6 +9,7 @@ import { ProductsToolbar } from "@/components/products/ProductsToolbar";
 import { ProductsContent } from "@/components/products/ProductsContent";
 import { Cart } from "@/components/ui/Cart";
 import type { CapacityRange, Category, Color, Capacity, Product } from "@/types";
+import { exitWithGhost } from "@/lib/motion";
 
 interface InitialPaginationData {
   totalPages: number;
@@ -168,7 +169,8 @@ function ProductsPageClientContent({
         {showFilters && (
           <div
             aria-hidden="true"
-            className="fixed inset-0 bg-zinc-950 bg-opacity-50 z-40 lg:hidden"
+            ref={exitWithGhost}
+            className="motion-backdrop fixed inset-0 bg-zinc-950 bg-opacity-50 z-40 lg:hidden"
             onClick={() => setShowFilters(false)}
           />
         )}

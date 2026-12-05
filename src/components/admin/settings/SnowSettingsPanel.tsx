@@ -1,12 +1,12 @@
 "use client";
 
-import { SnowSettings } from "@/store/effectSettingsSlice";
+import type { EffectType, SnowSettings } from "@/store/effectSettingsSlice";
 
 interface SnowSettingsPanelProps {
   enabled: boolean;
   activeEffects: string[];
   snowSettings?: SnowSettings;
-  toggleEffect: (effect: "snow" | "redEnvelope") => void;
+  toggleEffect: (effect: EffectType) => void;
   updateSnow: (key: keyof SnowSettings, value: number) => void;
 }
 

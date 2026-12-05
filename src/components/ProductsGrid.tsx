@@ -63,7 +63,9 @@ export default function ProductsGrid({
   const lastFetchedParams = useRef<string | null>(null);
   // Stable ref so onPageChange never needs to be in the effect dep array
   const onPageChangeRef = useRef(onPageChange);
-  onPageChangeRef.current = onPageChange;
+  useEffect(() => {
+    onPageChangeRef.current = onPageChange;
+  });
   const dispatch = useAppDispatch();
 
   // react-doctor-disable-next-line react-doctor/no-fetch-in-effect -- fetching filtered products via client-side AJAX is standard behavior here

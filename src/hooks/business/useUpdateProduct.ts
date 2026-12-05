@@ -345,6 +345,7 @@ export function useUpdateProduct(
   useEffect(() => {
     if (productId) {
       // react-doctor-disable-next-line react-doctor/no-pass-data-to-parent -- initialization fetch, data flows down via hook return value
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch on mount: the load callback sets its loading state when the request starts
       loadProductData();
     }
   }, [productId, loadProductData]);

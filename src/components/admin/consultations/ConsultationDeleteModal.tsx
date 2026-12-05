@@ -1,4 +1,5 @@
 import { Trash2 } from "lucide-react";
+import { exitWithGhost } from "@/lib/motion";
 
 interface ConsultationDeleteModalProps {
   isOpen: boolean;
@@ -16,8 +17,8 @@ export function ConsultationDeleteModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-zinc-950 bg-opacity-50 flex items-center justify-center p-4 z-50">
-      <div className="bg-gray-800 rounded-lg max-w-md w-full p-6 border border-gray-700">
+    <div ref={exitWithGhost} className="motion-backdrop fixed inset-0 bg-zinc-950 bg-opacity-50 flex items-center justify-center p-4 z-50">
+      <div className="motion-dialog bg-gray-800 rounded-lg max-w-md w-full p-6 border border-gray-700">
         <div className="flex items-center gap-3 mb-4">
           <div className="size-10 bg-red-900 rounded-full flex items-center justify-center">
             <Trash2 className="size-5 text-red-400" />

@@ -34,7 +34,7 @@ interface ProductFilters {
   color: string;
   minCapacity: string;
   maxCapacity: string;
-  status: "all" | "active" | "inactive" | "low_stock";
+  status: "all" | "active" | "inactive" | "low_stock" | "pinned";
   sortBy: string;
   sortOrder: "asc" | "desc";
 }
@@ -319,6 +319,7 @@ export function useProducts(
         ...(filters.maxCapacity && { maxCapacity: filters.maxCapacity }),
         ...(filters.status === "active" && { isActive: "true" }),
         ...(filters.status === "inactive" && { isActive: "false" }),
+        ...(filters.status === "pinned" && { isPinned: "true" }),
         ...(filters.status === "low_stock" && {
           lowStock: "true",
           lowStockThreshold: "1",

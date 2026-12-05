@@ -1,4 +1,4 @@
-export type EffectType = "snow" | "redEnvelope";
+export type EffectType = "snow" | "redEnvelope" | "santa";
 
 export interface RedEnvelopeSettings {
   fallSpeed: number;

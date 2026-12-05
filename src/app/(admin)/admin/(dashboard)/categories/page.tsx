@@ -8,8 +8,11 @@ import { CategoriesTable } from "@/components/admin/categories/CategoriesTable";
 import { CategoryFormModal } from "@/components/admin/categories/CategoryFormModal";
 import { CategoryConfirmModal } from "@/components/admin/categories/CategoryConfirmModal";
 import { Pagination } from "@/components/ui/Pagination";
+import { useRole } from "@/hooks/useRole";
+import { PERMISSIONS } from "@/lib/permissions";
 
 export default function CategoriesManagement() {
+  const { can } = useRole();
   const {
     // Data
     categories,
@@ -56,13 +59,15 @@ export default function CategoriesManagement() {
         title="Quản lý danh mục"
         description="Quản lý các danh mục sản phẩm"
         action={
-          <button type="button"
+          can(PERMISSIONS.CATALOG_MANAGE) ? (
+            <button type="button"
             onClick={handleAddCategory}
             className="inline-flex items-center gap-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors cursor-pointer"
           >
             <Plus className="size-4" />
             Thêm danh mục
           </button>
+          ) : undefined
         }
       />
 

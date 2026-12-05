@@ -114,7 +114,9 @@ export function useOrderDetail(orderId: string): UseOrderDetailReturn {
 
   const fetchControllerRef = useRef<AbortController | null>(null);
   const orderRef = useRef<OrderDetailData | null>(null);
-  orderRef.current = order;
+  useEffect(() => {
+    orderRef.current = order;
+  });
 
   const fetchOrder = useCallback(async () => {
     if (!orderId || !getAdminToken()) return;

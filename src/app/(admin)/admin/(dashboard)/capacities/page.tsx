@@ -8,8 +8,11 @@ import { CapacitiesTable } from "@/components/admin/capacities/CapacitiesTable";
 import { CapacityFormModal } from "@/components/admin/capacities/CapacityFormModal";
 import { CapacityDeleteModal } from "@/components/admin/capacities/CapacityDeleteModal";
 import { CapacityConfirmModal } from "@/components/admin/capacities/CapacityConfirmModal";
+import { useRole } from "@/hooks/useRole";
+import { PERMISSIONS } from "@/lib/permissions";
 
 export default function CapacitiesManagement() {
+  const { can } = useRole();
   const {
     // Data
     capacities,
@@ -60,13 +63,15 @@ export default function CapacitiesManagement() {
         title="Quản lý dung tích"
         description="Quản lý các loại dung tích cốc và ly"
         action={
-          <button type="button"
+          can(PERMISSIONS.CATALOG_MANAGE) ? (
+            <button type="button"
             onClick={handleAddCapacity}
             className="inline-flex items-center gap-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors cursor-pointer"
           >
             <Plus className="size-4" />
             Thêm dung tích
           </button>
+          ) : undefined
         }
       />
 

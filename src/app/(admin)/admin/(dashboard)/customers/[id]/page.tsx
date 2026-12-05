@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { CustomerDetail } from "@/components/admin/customers/CustomerDetail";
 import { useAppSelector } from "@/store";
 import { toast } from "sonner";
+import { exitWithGhost } from "@/lib/motion";
 
 interface CustomerDetailPageProps {
   params: Promise<{
@@ -95,8 +96,8 @@ export default function CustomerDetailPage({
 
       {/* Delete Confirmation Modal */}
       {showDeleteConfirm && (
-        <div className="fixed inset-0 bg-zinc-950 bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-gray-800 border border-gray-700 p-6 rounded-lg shadow-xl max-w-md w-full mx-4">
+        <div ref={exitWithGhost} className="motion-backdrop fixed inset-0 bg-zinc-950 bg-opacity-50 flex items-center justify-center z-50">
+          <div className="motion-dialog bg-gray-800 border border-gray-700 p-6 rounded-lg shadow-xl max-w-md w-full mx-4">
             <h3 className="text-lg font-semibold mb-2 text-white">
               Xác nhận xóa khách hàng
             </h3>

@@ -3,6 +3,8 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { HeroImage } from "@/hooks/admin/useHeroImages";
 import OptimizedImage from "@/components/OptimizedImage";
+import { useRole } from "@/hooks/useRole";
+import { PERMISSIONS } from "@/lib/permissions";
 
 interface HeroImageCardProps {
   image: HeroImage;
@@ -17,6 +19,8 @@ export function HeroImageCard({
   onDelete,
   formatDate,
 }: HeroImageCardProps) {
+  const { can } = useRole();
+  const canManage = can(PERMISSIONS.HERO_IMAGES_MANAGE);
   const {
     attributes,
     listeners,
@@ -97,7 +101,7 @@ export function HeroImageCard({
           </button>
           <button type="button"
             onClick={() => onEdit(image)}
-            className="flex-1 flex items-center justify-center gap-1 px-3 py-2 text-sm text-white hover:bg-gray-700 rounded-lg transition-colors"
+            className={`flex-1 flex items-center justify-center gap-1 px-3 py-2 text-sm text-white hover:bg-gray-700 rounded-lg transition-colors ${canManage ? "" : "hidden"}`}
             title="Chỉnh sửa"
           >
             <Edit className="size-4" />
@@ -105,7 +109,7 @@ export function HeroImageCard({
           </button>
           <button type="button"
             onClick={() => onDelete(image)}
-            className="flex-1 flex items-center justify-center gap-1 px-3 py-2 text-sm text-red-400 hover:bg-red-900/20 rounded-lg transition-colors"
+            className={`flex-1 flex items-center justify-center gap-1 px-3 py-2 text-sm text-red-400 hover:bg-red-900/20 rounded-lg transition-colors ${canManage ? "" : "hidden"}`}
             title="Xóa"
           >
             <Trash2 className="size-4" />

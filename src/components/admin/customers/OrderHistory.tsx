@@ -1,10 +1,11 @@
 "use client";
 
-import { useReducer, useEffect, useCallback, useRef } from "react";
+import { useReducer, useEffect, useCallback, useRef, useState } from "react";
 import { useAppSelector } from "@/store";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Package, MapPin, Calendar, DollarSign } from "lucide-react";
 import { Pagination } from "@/components/ui/Pagination";
+import { getAdminToken } from "@/lib/admin-token";
 
 interface ProductSnapshot {
   unitPrice?: number;
@@ -175,22 +176,29 @@ export function OrderHistory({
   const { data, loading, error } = state;
 
   const currentPageRef = useRef(1);
-  const prevCustomerIdRef = useRef(customerId);
 
-  if (customerId !== prevCustomerIdRef.current) {
-    prevCustomerIdRef.current = customerId;
-    currentPageRef.current = 1;
+  // Reset when the customer changes (adjusting state during render, as React documents)
+  const [prevCustomerId, setPrevCustomerId] = useState(customerId);
+  if (customerId !== prevCustomerId) {
+    setPrevCustomerId(customerId);
     dispatch({ type: "RESET", customerId });
   }
 
-  // Get token from Redux store
-  const { token } = useAppSelector((state) => state.auth);
+  // The first page is always the starting point for a customer. Declared before the fetch effect
+  // below so it runs first.
+  useEffect(() => {
+    currentPageRef.current = 1;
+  }, [customerId]);
+
+  // hasToken only flips on login/logout; the token itself changes on every silent refresh
+  const hasToken = useAppSelector((state) => Boolean(state.auth.token));
 
   const fetchOrders = useCallback(
     async (page: number) => {
       try {
         dispatch({ type: "FETCH_START" });
 
+        const token = getAdminToken();
         if (!token) {
           throw new Error("No authentication token found");
         }
@@ -218,15 +226,15 @@ export function OrderHistory({
         });
       }
     },
-    [customerId, itemsPerPage, token]
+    [customerId, itemsPerPage]
   );
 
   useEffect(() => {
     // react-doctor-disable-next-line react-doctor/no-event-handler -- initialization fetch triggered by auth token and customer ID availability
-    if (token && customerId) {
+    if (hasToken && customerId) {
       fetchOrders(1);
     }
-  }, [customerId, token, fetchOrders]);
+  }, [customerId, hasToken, fetchOrders]);
 
   const goToPage = (page: number) => {
     if (page >= 1 && data && page <= data.pagination.total_pages) {

@@ -1,6 +1,8 @@
 import { memo } from "react";
 import { Edit2, Trash2, Eye, EyeOff, AlertCircle } from "lucide-react";
 import type { Color } from "@/types";
+import { useRole } from "@/hooks/useRole";
+import { PERMISSIONS } from "@/lib/permissions";
 
 interface ColorWithCount extends Color {
   _count?: {
@@ -33,6 +35,9 @@ const ColorRow = memo(function ColorRow({
   onDelete,
   onToggleStatus,
 }: ColorRowProps) {
+  // View-only accounts see the rows but not the edit / toggle / delete controls
+  const { can } = useRole();
+  const canManage = can(PERMISSIONS.CATALOG_MANAGE);
   const isToggling = actionLoading === `toggle-${color.id}`;
   const isDeleting = actionLoading === `delete-${color.id}`;
   const productCount = color._count?.productColors || 0;
@@ -40,9 +45,9 @@ const ColorRow = memo(function ColorRow({
     <tr
       role="button"
       tabIndex={0}
-      className="hover:bg-gray-700 cursor-pointer"
-      onClick={() => onEdit(color)}
-      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onEdit(color)}
+      className={`hover:bg-gray-700 ${canManage ? "cursor-pointer" : ""}`}
+      onClick={() => canManage && onEdit(color)}
+      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && canManage && onEdit(color)}
     >
       <td className="px-6 py-4 whitespace-nowrap">
         <div className="flex items-center gap-3">
@@ -70,7 +75,7 @@ const ColorRow = memo(function ColorRow({
         </span>
       </td>
       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-        <div className="flex items-center justify-end gap-2">
+        <div className={`flex items-center justify-end gap-2 ${canManage ? "" : "hidden"}`}>
           <button type="button"
             onClick={(e) => { e.stopPropagation(); onEdit(color); }}
             className="text-white hover:bg-gray-600 p-1 rounded transition-colors cursor-pointer"

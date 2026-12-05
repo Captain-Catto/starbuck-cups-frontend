@@ -6,6 +6,8 @@ import { Plus, Download } from "lucide-react";
 import Link from "next/link";
 import { useOrderStats } from "@/hooks/admin/useOrderStats";
 import { PageHeader } from "@/components/admin/PageHeader";
+import { useRole } from "@/hooks/useRole";
+import { PERMISSIONS } from "@/lib/permissions";
 
 const OrderList = dynamic(
   () =>
@@ -43,6 +45,7 @@ const OrderFilters = dynamic(
 );
 
 export default function OrdersPage() {
+  const { can } = useRole();
   const [filters, setFilters] = useState({
     searchTerm: "",
     statusFilter: "all",
@@ -92,6 +95,7 @@ export default function OrdersPage() {
               <Download className="size-4" />
               Xuất Excel
             </button>
+            {can(PERMISSIONS.ORDERS_MANAGE) && (
             <Link
               href="/admin/orders/new"
               className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-gray-600 px-4 py-2 text-white transition-colors hover:bg-gray-700"
@@ -99,6 +103,7 @@ export default function OrdersPage() {
               <Plus className="size-4" />
               Tạo đơn hàng
             </Link>
+            )}
           </div>
         }
       />

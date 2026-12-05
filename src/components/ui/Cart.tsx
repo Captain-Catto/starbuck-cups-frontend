@@ -65,6 +65,7 @@ export function Cart({ className = "" }: CartProps) {
       <button
         type="button"
         aria-label="Close cart"
+        data-no-press
         className={`fixed inset-0 z-40 bg-black/60 transition-opacity duration-300 ${
           isOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
         }`}

@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import type { Capacity } from "@/types";
+import { exitWithGhost } from "@/lib/motion";
 
 interface CapacityFormData {
   name: string;
@@ -37,8 +38,8 @@ export function CapacityFormModal({
   if (!showModal) return null;
 
   return (
-    <div className="fixed inset-0 bg-zinc-950 bg-opacity-50 flex items-center justify-center p-4 z-50">
-      <div className="bg-gray-800 rounded-lg max-w-md w-full">
+    <div ref={exitWithGhost} className="motion-backdrop fixed inset-0 bg-zinc-950 bg-opacity-50 flex items-center justify-center p-4 z-50">
+      <div className="motion-dialog bg-gray-800 rounded-lg max-w-md w-full">
         <div className="flex items-center justify-between p-6 border-b border-gray-700">
           <h3 className="text-lg font-semibold text-white">
             {editingCapacity ? "Chỉnh sửa dung tích" : "Thêm dung tích mới"}

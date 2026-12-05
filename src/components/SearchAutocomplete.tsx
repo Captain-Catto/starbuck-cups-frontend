@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useEffect, useReducer, useCallback } from "react";
+import { useRef, useEffect, useReducer, useCallback, useState } from "react";
 import { Search, X, Loader2 } from "lucide-react";
 import { useRouter } from "@/i18n/routing";
 import { useLocale, useTranslations } from "next-intl";
@@ -18,6 +18,7 @@ import {
 } from "@/lib/searchHistory";
 import { SearchSuggestionsPanel } from "@/components/search/SearchSuggestionsPanel";
 import { TrendingAndHistoryPanel } from "@/components/search/TrendingAndHistoryPanel";
+import { exitWithGhost } from "@/lib/motion";
 
 interface SearchAutocompleteProps {
   isOpen: boolean;
@@ -157,11 +158,12 @@ export function SearchAutocomplete({
 
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const searchAbortRef = useRef<AbortController | null>(null);
-  const previousIsOpenRef = useRef(isOpen);
-  const previousLocaleRef = useRef(locale);
+  // Adjust state when a prop changes (during render, as React documents)
+  const [previousIsOpen, setPreviousIsOpen] = useState(isOpen);
+  const [previousLocale, setPreviousLocale] = useState(locale);
 
-  if (isOpen !== previousIsOpenRef.current) {
-    previousIsOpenRef.current = isOpen;
+  if (isOpen !== previousIsOpen) {
+    setPreviousIsOpen(isOpen);
 
     if (isOpen) {
       dispatchState({
@@ -171,8 +173,8 @@ export function SearchAutocomplete({
     }
   }
 
-  if (locale !== previousLocaleRef.current) {
-    previousLocaleRef.current = locale;
+  if (locale !== previousLocale) {
+    setPreviousLocale(locale);
     dispatchState({ type: "LOCALE_CHANGE" });
   }
 
@@ -335,12 +337,13 @@ export function SearchAutocomplete({
 
   return (
     <div
-      className="fixed inset-0 bg-black/60 backdrop-blur-md z-50 flex items-start justify-center pt-10"
+      ref={exitWithGhost}
+      className="motion-backdrop fixed inset-0 bg-black/60 backdrop-blur-md z-50 flex items-start justify-center pt-10"
       onClick={handleClose}
       role="presentation"
     >
       <div
-        className="bg-black border border-neutral-900 rounded-lg max-w-2xl lg:max-w-4xl w-full mx-4 overflow-hidden shadow-2xl shadow-black/80"
+        className="motion-dialog bg-black border border-neutral-900 rounded-lg max-w-2xl lg:max-w-4xl w-full mx-4 overflow-hidden shadow-2xl shadow-black/80"
         onClick={(e) => e.stopPropagation()}
         role="presentation"
       >

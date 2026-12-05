@@ -48,3 +48,6 @@ dist/
 *.claude*
 *.serena*
 react-doctor*.txt
+
+# runtime logs
+*.log

@@ -14,6 +14,8 @@ import { ProductsFilters } from "@/components/admin/products/ProductsFilters";
 import { ProductsBulkActions } from "@/components/admin/products/ProductsBulkActions";
 import { ProductsTable } from "@/components/admin/products/ProductsTable";
 import { ProductsPagination } from "@/components/admin/products/ProductsPagination";
+import { useRole } from "@/hooks/useRole";
+import { PERMISSIONS } from "@/lib/permissions";
 
 const ProductModal = dynamic(
   () => import("@/components/admin/ProductModal"),
@@ -34,6 +36,7 @@ export default function AdminProductsPage() {
 }
 
 function AdminProductsContent() {
+  const { can } = useRole();
   const searchParams = useSearchParams();
   const {
     // Data
@@ -98,13 +101,15 @@ function AdminProductsContent() {
         title="Quản lý sản phẩm"
         description="Quản lý danh sách sản phẩm, tồn kho và trạng thái"
         action={
-          <button type="button"
+          can(PERMISSIONS.PRODUCTS_MANAGE) ? (
+            <button type="button"
             onClick={handleCreateProduct}
             className="inline-flex items-center gap-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors cursor-pointer"
           >
             <Plus className="size-4" />
             Thêm sản phẩm
           </button>
+          ) : undefined
         }
       />
 
@@ -118,10 +123,12 @@ function AdminProductsContent() {
       />
 
       {/* Bulk Actions */}
-      <ProductsBulkActions
-        selectedCount={selectedProducts.length}
-        onBulkAction={handleBulkAction}
-      />
+      {can(PERMISSIONS.PRODUCTS_MANAGE) && (
+        <ProductsBulkActions
+          selectedCount={selectedProducts.length}
+          onBulkAction={handleBulkAction}
+        />
+      )}
 
       {/* Products Table */}
       <ProductsTable

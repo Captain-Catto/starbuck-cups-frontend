@@ -34,7 +34,7 @@ export function RoleFormModal({ role, catalog, saving, onClose, onSubmit }: Role
     <ModalBackdrop className="p-4">
       <form
         onSubmit={handleSubmit}
-        className="max-h-[92vh] w-full max-w-4xl space-y-4 overflow-y-auto rounded-lg border border-gray-700 bg-gray-800 p-6"
+        className="motion-dialog max-h-[92vh] w-full max-w-4xl space-y-4 overflow-y-auto rounded-lg border border-gray-700 bg-gray-800 p-6"
       >
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold text-white">{role ? "Cập nhật vai trò" : "Thêm vai trò"}</h2>

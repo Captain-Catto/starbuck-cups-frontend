@@ -11,6 +11,7 @@ import { ImageThumbnails } from "./image-modal/ImageThumbnails";
 
 // Custom hook import
 import { useImageZoom } from "@/hooks/useImageZoom";
+import { exitWithGhost } from "@/lib/motion";
 
 interface ImageModalProps {
   images: string[];
@@ -92,9 +93,10 @@ function ImageModalContent({
 
   const modal = (
     <dialog
+      ref={exitWithGhost}
       open
       aria-label={title}
-      className="fixed inset-0 z-50 bg-zinc-950 bg-opacity-95 flex items-center justify-center m-0 p-0 border-0 outline-none max-w-none max-h-none size-full block"
+      className="motion-backdrop fixed inset-0 z-50 bg-zinc-950 bg-opacity-95 flex items-center justify-center m-0 p-0 border-0 outline-none max-w-none max-h-none size-full block"
     >
       {/* Close button */}
       <button

@@ -1,12 +1,12 @@
 "use client";
 
-import { RedEnvelopeSettings } from "@/store/effectSettingsSlice";
+import type { EffectType, RedEnvelopeSettings } from "@/store/effectSettingsSlice";
 
 interface RedEnvelopeSettingsPanelProps {
   enabled: boolean;
   activeEffects: string[];
   redEnvelopeSettings?: RedEnvelopeSettings;
-  toggleEffect: (effect: "snow" | "redEnvelope") => void;
+  toggleEffect: (effect: EffectType) => void;
   updateRedEnvelope: (key: keyof RedEnvelopeSettings, value: number) => void;
 }
 

@@ -11,6 +11,7 @@ import Link from "next/link";
 import type { Consultation, ConsultationStatus } from "@/types";
 import { getFirstProductImageUrl } from "@/lib/utils/image";
 import OptimizedImage from "@/components/OptimizedImage";
+import { exitWithGhost } from "@/lib/motion";
 
 interface ConsultationDetailModalProps {
   isOpen: boolean;
@@ -61,8 +62,8 @@ export function ConsultationDetailModal({
   if (!isOpen || !consultation) return null;
 
   return (
-    <div className="fixed inset-0 bg-zinc-950 bg-opacity-50 flex items-center justify-center p-4 z-50">
-      <div className="bg-gray-800 rounded-lg max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col border border-gray-700">
+    <div ref={exitWithGhost} className="motion-backdrop fixed inset-0 bg-zinc-950 bg-opacity-50 flex items-center justify-center p-4 z-50">
+      <div className="motion-dialog bg-gray-800 rounded-lg max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col border border-gray-700">
         <div className="flex items-center justify-between p-6 border-b border-gray-700">
           <h3 className="text-lg font-semibold text-white">Chi tiết tư vấn</h3>
           <button type="button"

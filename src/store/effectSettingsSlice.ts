@@ -1,7 +1,7 @@
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
 
 // Types
-export type EffectType = "snow" | "redEnvelope";
+export type EffectType = "snow" | "redEnvelope" | "santa";
 
 export interface RedEnvelopeSettings {
   fallSpeed: number;
@@ -25,12 +25,21 @@ export interface SnowSettings {
   windStrength: number;
 }
 
+// Santa's sleigh flying across the screen (components/effects/SantaEffect.tsx)
+export interface SantaSettings {
+  interval: number; // seconds between two flights
+  duration: number; // seconds to cross the screen
+  size: number; // scale, 1 = 430px wide on desktop
+  altitude: number; // distance from the top of the screen, % of its height
+}
+
 export interface EffectSettings {
   enabled: boolean;
   activeEffects: EffectType[];
   intensity: "low" | "medium" | "high";
   redEnvelopeSettings?: RedEnvelopeSettings;
   snowSettings?: SnowSettings;
+  santaSettings?: SantaSettings;
   excludedPaths?: string[];
 }
 
@@ -60,12 +69,20 @@ const DEFAULT_SNOW_SETTINGS: SnowSettings = {
   windStrength: 0.2,
 };
 
+export const DEFAULT_SANTA_SETTINGS: SantaSettings = {
+  interval: 45,
+  duration: 9,
+  size: 1,
+  altitude: 18,
+};
+
 const initialState: EffectSettingsState = {
   enabled: false,
   activeEffects: [],
   intensity: "medium",
   redEnvelopeSettings: DEFAULT_RED_ENVELOPE_SETTINGS,
   snowSettings: DEFAULT_SNOW_SETTINGS,
+  santaSettings: DEFAULT_SANTA_SETTINGS,
   excludedPaths: [],
   isLoading: false,
   error: null,
@@ -138,6 +155,10 @@ const effectSettingsSlice = createSlice({
         snowSettings: {
             ...DEFAULT_SNOW_SETTINGS,
             ...(action.payload.snowSettings || {})
+        },
+        santaSettings: {
+            ...DEFAULT_SANTA_SETTINGS,
+            ...(action.payload.santaSettings || {})
         }
       };
     },
@@ -160,6 +181,8 @@ const effectSettingsSlice = createSlice({
         // Ensure defaults
         if (!state.redEnvelopeSettings) state.redEnvelopeSettings = DEFAULT_RED_ENVELOPE_SETTINGS;
         if (!state.snowSettings) state.snowSettings = DEFAULT_SNOW_SETTINGS;
+        // The backend stores santaSettings as sent and has no defaults for them
+        state.santaSettings = { ...DEFAULT_SANTA_SETTINGS, ...(state.santaSettings || {}) };
       })
       .addCase(fetchEffectSettings.rejected, (state, action) => {
         state.isLoading = false;

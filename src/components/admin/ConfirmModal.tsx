@@ -30,7 +30,7 @@ export function ConfirmModal({
 
   return (
     <ModalBackdrop>
-      <div className="bg-gray-800 rounded-lg shadow-xl max-w-md w-full mx-4">
+      <div className="motion-dialog bg-gray-800 rounded-lg shadow-xl max-w-md w-full mx-4">
         <div className="p-6">
           <div className="flex items-center gap-3 mb-4">
             <div

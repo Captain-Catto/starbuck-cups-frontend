@@ -8,6 +8,8 @@ import { Eye, Edit, Trash2 } from "lucide-react";
 import { useAdminCustomers } from "@/hooks/admin/useCustomers";
 import { CustomerConfirmModal } from "./CustomerConfirmModal";
 import { timeAgo } from "@/lib/utils/dateUtils";
+import { useRole } from "@/hooks/useRole";
+import { PERMISSIONS } from "@/lib/permissions";
 
 const formatDate = (dateString: string) =>
   new Date(dateString).toLocaleDateString("vi-VN", {
@@ -39,6 +41,8 @@ export function CustomerList({
   sortOrder = "desc",
 }: CustomerListProps) {
   const router = useRouter();
+  const { can } = useRole();
+  const canManage = can(PERMISSIONS.CUSTOMERS_MANAGE);
   const {
     customers,
     loading,
@@ -263,7 +267,7 @@ export function CustomerList({
                     <Link
                       href={`/admin/customers/${customer.id}?edit=true`}
                       onClick={(e) => e.stopPropagation()}
-                      className="text-white hover:bg-gray-700 p-1 rounded transition-colors cursor-pointer"
+                      className={`text-white hover:bg-gray-700 p-1 rounded transition-colors cursor-pointer ${canManage ? "" : "hidden"}`}
                       title="Chỉnh sửa"
                       aria-label="Chỉnh sửa khách hàng"
                     >
@@ -272,7 +276,7 @@ export function CustomerList({
                     <button type="button"
                       onClick={(e) => { e.stopPropagation(); handleDelete(customer); }}
                       disabled={actionLoading === `delete-${customer.id}`}
-                      className="text-white hover:bg-gray-700 p-1 rounded transition-colors cursor-pointer"
+                      className={`text-white hover:bg-gray-700 p-1 rounded transition-colors cursor-pointer ${canManage ? "" : "hidden"}`}
                       title="Xóa"
                       aria-label="Xóa khách hàng"
                     >

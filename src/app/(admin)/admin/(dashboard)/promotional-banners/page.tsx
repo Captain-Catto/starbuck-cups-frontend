@@ -15,6 +15,9 @@ import PromotionalBannersLoading from "./loading";
 import { ErrorMessage } from "@/components/admin/ErrorMessage";
 import { EmptyState } from "@/components/admin/EmptyState";
 import { PageHeader } from "@/components/admin/PageHeader";
+import { useRole } from "@/hooks/useRole";
+import { PERMISSIONS } from "@/lib/permissions";
+import { exitWithGhost } from "@/lib/motion";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +31,7 @@ const formatDate = (dateString: string) => {
 
 
 export default function PromotionalBannersPage() {
+  const { can } = useRole();
   const [showFormModal, setShowFormModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [selectedBanner, setSelectedBanner] =
@@ -111,13 +115,15 @@ export default function PromotionalBannersPage() {
         title="Quản lý Banner Quảng cáo"
         description="Quản lý banner promotional hiển thị trên hero section của trang chủ"
         action={
-          <button type="button"
+          can(PERMISSIONS.BANNERS_MANAGE) ? (
+            <button type="button"
             onClick={handleCreate}
             className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
           >
             <Plus className="size-4" />
             Tạo Banner mới
           </button>
+          ) : undefined
         }
       />
 
@@ -171,8 +177,8 @@ export default function PromotionalBannersPage() {
 
       {/* Delete Confirmation Modal */}
       {showDeleteModal && selectedBanner && (
-        <div className="fixed inset-0 bg-zinc-950 bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-gray-800 rounded-lg max-w-md w-full">
+        <div ref={exitWithGhost} className="motion-backdrop fixed inset-0 bg-zinc-950 bg-opacity-50 flex items-center justify-center p-4 z-50">
+          <div className="motion-dialog bg-gray-800 rounded-lg max-w-md w-full">
             <div className="p-6">
               <h3 className="text-lg font-medium text-white mb-4">
                 Xác nhận xóa Banner

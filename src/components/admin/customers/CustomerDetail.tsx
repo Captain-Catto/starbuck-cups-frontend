@@ -1,11 +1,12 @@
 "use client";
 
-import { useReducer, useEffect, useCallback, useRef } from "react";
+import { useReducer, useEffect, useCallback, useState } from "react";
 import { useAppSelector } from "@/store";
 import { OrderHistory } from "./OrderHistory";
 import { PhoneManager } from "./PhoneManager";
 import { AddressManager } from "./AddressManager";
 import { CustomerInfoManager } from "./CustomerInfoManager";
+import { getAdminToken } from "@/lib/admin-token";
 
 interface Customer {
   id: string;
@@ -106,17 +107,19 @@ export function CustomerDetail({ customerId }: CustomerDetailProps) {
   const [state, dispatch] = useReducer(customerReducer, initialCustomerState);
   const { customer, loading, error } = state;
 
-  const prevCustomerIdRef = useRef(customerId);
-  if (customerId !== prevCustomerIdRef.current) {
-    prevCustomerIdRef.current = customerId;
+  // Reset when the customer changes (adjusting state during render, as React documents)
+  const [prevCustomerId, setPrevCustomerId] = useState(customerId);
+  if (customerId !== prevCustomerId) {
+    setPrevCustomerId(customerId);
     dispatch({ type: "RESET", customerId });
   }
 
-  // Get auth state from Redux store
-  const token = useAppSelector((state) => state.auth.token);
+  // hasToken only flips on login/logout; the token itself changes on every silent refresh
+  const hasToken = useAppSelector((state) => Boolean(state.auth.token));
   const sessionChecked = useAppSelector((state) => state.auth.sessionChecked);
 
   const fetchCustomer = useCallback(async () => {
+    const token = getAdminToken();
     if (!token) return;
     try {
       dispatch({ type: "FETCH_START" });
@@ -142,17 +145,17 @@ export function CustomerDetail({ customerId }: CustomerDetailProps) {
         payload: error instanceof Error ? error.message : "Failed to fetch customer",
       });
     }
-  }, [customerId, token]);
+  }, [customerId]);
 
   useEffect(() => {
     if (sessionChecked) {
-      if (token) {
+      if (hasToken) {
         fetchCustomer();
       } else {
         dispatch({ type: "SET_LOADING", payload: false });
       }
     }
-  }, [sessionChecked, token, fetchCustomer]);
+  }, [sessionChecked, hasToken, fetchCustomer]);
 
   if (loading) {
     return (

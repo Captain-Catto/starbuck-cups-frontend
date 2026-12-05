@@ -5,6 +5,8 @@ import { Plus, Search, Filter, Download } from "lucide-react";
 import Link from "next/link";
 import { CustomerList } from "@/components/admin/customers/CustomerList";
 import { PageHeader } from "@/components/admin/PageHeader";
+import { useRole } from "@/hooks/useRole";
+import { PERMISSIONS } from "@/lib/permissions";
 
 interface FilterState {
   searchTerm: string;
@@ -58,6 +60,7 @@ function filterReducer(state: FilterState, action: FilterAction): FilterState {
 }
 
 export default function CustomersPage() {
+  const { can } = useRole();
   const [state, dispatch] = useReducer(filterReducer, initialFilterState);
   const {
     searchTerm,
@@ -80,6 +83,7 @@ export default function CustomersPage() {
               <Download className="size-4" />
               Xuất Excel
             </button>
+            {can(PERMISSIONS.CUSTOMERS_MANAGE) && (
             <Link
               href="/admin/customers/new"
               className="inline-flex items-center gap-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
@@ -87,6 +91,7 @@ export default function CustomersPage() {
               <Plus className="size-4" />
               Thêm khách hàng
             </Link>
+            )}
           </div>
         }
       />

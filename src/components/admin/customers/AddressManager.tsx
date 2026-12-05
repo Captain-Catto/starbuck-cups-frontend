@@ -8,6 +8,7 @@ import { AddressForm } from "./AddressForm";
 
 // Custom hook import
 import { useAddressManager } from "@/hooks/admin/useAddressManager";
+import { exitWithGhost } from "@/lib/motion";
 
 interface AddressManagerProps {
   customerId: string;
@@ -152,8 +153,8 @@ export function AddressManager({ customerId }: AddressManagerProps) {
 
       {/* Delete Confirmation Modal */}
       {deleteConfirm.show && (
-        <div className="fixed inset-0 bg-zinc-950 bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-gray-800 rounded-lg border border-gray-700 p-6 max-w-md w-full mx-4">
+        <div ref={exitWithGhost} className="motion-backdrop fixed inset-0 bg-zinc-950 bg-opacity-50 flex items-center justify-center z-50">
+          <div className="motion-dialog bg-gray-800 rounded-lg border border-gray-700 p-6 max-w-md w-full mx-4">
             <div className="flex items-center gap-3 mb-4">
               <div className="size-12 bg-red-100 rounded-full flex items-center justify-center">
                 <Trash2 className="size-6 text-red-600" />

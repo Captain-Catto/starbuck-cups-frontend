@@ -2,6 +2,7 @@
 
 import { Bell, MessageSquare } from "lucide-react";
 import { useConsultationAlertQueue } from "@/hooks/useConsultationAlertQueue";
+import { exitWithGhost } from "@/lib/motion";
 
 const formatTime = (timestamp: string) =>
   new Date(timestamp).toLocaleTimeString("vi-VN", {
@@ -21,12 +22,13 @@ export function NewConsultationAlertModal() {
 
   return (
     <div
-      className="fixed inset-0 z-[200] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+      ref={exitWithGhost}
+      className="motion-backdrop fixed inset-0 z-[200] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="consultation-alert-title"
     >
-      <div className="w-full max-w-md rounded-2xl border-2 border-white bg-gray-900 p-6 shadow-2xl animate-in fade-in zoom-in-95">
+      <div className="motion-dialog w-full max-w-md rounded-2xl border-2 border-white bg-gray-900 p-6 shadow-2xl">
         <div className="flex items-center gap-3">
           <div className="relative flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-white/10">
             <span className="absolute inset-0 rounded-full bg-white/20 animate-ping" />

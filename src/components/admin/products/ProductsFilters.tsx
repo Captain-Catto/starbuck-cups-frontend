@@ -8,7 +8,7 @@ interface ProductFilters {
   color: string;
   minCapacity: string;
   maxCapacity: string;
-  status: "all" | "active" | "inactive" | "low_stock";
+  status: "all" | "active" | "inactive" | "low_stock" | "pinned";
   sortBy: string;
   sortOrder: "asc" | "desc";
 }
@@ -166,6 +166,7 @@ export function ProductsFilters({
             <option value="active">Đang hoạt động</option>
             <option value="inactive">Không hoạt động</option>
             <option value="low_stock">Sắp hết hàng</option>
+            <option value="pinned">Đã ghim</option>
           </select>
 
           {/* Sort Filter */}

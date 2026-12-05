@@ -33,7 +33,7 @@ export function CreateAdminUserModal({ roles, loading, onClose, onSubmit }: Crea
     <ModalBackdrop className="p-4">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-md space-y-4 rounded-lg border border-gray-700 bg-gray-800 p-6"
+        className="motion-dialog w-full max-w-md space-y-4 rounded-lg border border-gray-700 bg-gray-800 p-6"
       >
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold text-white">Tạo tài khoản</h2>

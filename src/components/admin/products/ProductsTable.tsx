@@ -16,6 +16,8 @@ import { getFirstProductImage } from "@/lib/utils/image";
 import { ConditionalVipBadge } from "@/components/ui/VipBadge";
 import { ConditionalFeaturedBadge } from "@/components/ui/FeaturedBadge";
 import OptimizedImage from "@/components/OptimizedImage";
+import { useRole } from "@/hooks/useRole";
+import { PERMISSIONS } from "@/lib/permissions";
 
 interface ProductCategory {
   category: {
@@ -125,6 +127,8 @@ const ProductRow = memo(
     onColorClick,
     onCapacityClick,
   }: ProductRowProps) {
+    const { can } = useRole();
+    const canManage = can(PERMISSIONS.PRODUCTS_MANAGE);
     const firstImage = getFirstProductImage(product.productImages);
 
     return (
@@ -243,7 +247,7 @@ const ProductRow = memo(
           <ProductStatusBadge {...status} />
         </td>
         <td className="px-6 py-4 text-right text-sm font-medium">
-          <div className="flex items-center justify-end gap-2">
+          <div className={`flex items-center justify-end gap-2 ${canManage ? "" : "hidden"}`}>
             <button type="button"
               onClick={() => onEditProduct(product)}
               className="text-white hover:bg-gray-700 p-1 rounded transition-colors cursor-pointer"
@@ -319,6 +323,8 @@ const ProductCard = memo(function ProductCard({
   onTogglePin,
   onCategoryClick,
 }: ProductCardProps) {
+  const { can } = useRole();
+  const canManage = can(PERMISSIONS.PRODUCTS_MANAGE);
   const firstImage = getFirstProductImage(product.productImages);
   const categories = product.productCategories ?? [];
   const colors = product.productColors ?? [];
@@ -411,7 +417,7 @@ const ProductCard = memo(function ProductCard({
             Tồn: {product.stock}
           </span>
         </div>
-        <div className="flex items-center">
+        <div className={`flex items-center ${canManage ? "" : "hidden"}`}>
           <button
             type="button"
             onClick={() => onEditProduct(product)}

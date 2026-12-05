@@ -11,6 +11,9 @@ import HeroImagesLoading from "./loading";
 import { ErrorMessage } from "@/components/admin/ErrorMessage";
 import { EmptyState } from "@/components/admin/EmptyState";
 import { PageHeader } from "@/components/admin/PageHeader";
+import { useRole } from "@/hooks/useRole";
+import { PERMISSIONS } from "@/lib/permissions";
+import { exitWithGhost } from "@/lib/motion";
 
 // Add export for Next.js to recognize this as a page
 export const dynamic = "force-dynamic";
@@ -28,6 +31,7 @@ const formatDate = (dateString: string) => {
 
 
 export default function HeroImagesPage() {
+  const { can } = useRole();
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -71,13 +75,15 @@ export default function HeroImagesPage() {
         title="Quản lý Hero Images"
         description="Quản lý ảnh hiển thị trên hero section của trang chủ"
         action={
-          <button type="button"
+          can(PERMISSIONS.HERO_IMAGES_MANAGE) ? (
+            <button type="button"
             onClick={() => setShowUploadModal(true)}
             className="inline-flex items-center gap-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors cursor-pointer"
           >
             <Plus className="size-4" />
             Thêm Hero Image
           </button>
+          ) : undefined
         }
       />
 
@@ -145,8 +151,8 @@ export default function HeroImagesPage() {
 
       {/* Delete Confirmation Modal */}
       {showDeleteModal && selectedImage && (
-        <div className="fixed inset-0 bg-zinc-950 bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-gray-800 rounded-lg max-w-md w-full">
+        <div ref={exitWithGhost} className="motion-backdrop fixed inset-0 bg-zinc-950 bg-opacity-50 flex items-center justify-center p-4 z-50">
+          <div className="motion-dialog bg-gray-800 rounded-lg max-w-md w-full">
             <div className="p-6">
               <h3 className="text-lg font-medium text-white mb-4">
                 Xác nhận xóa Hero Image

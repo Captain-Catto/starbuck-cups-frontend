@@ -17,6 +17,10 @@ const SnowEffect = dynamic(() => import("./SnowEffect"), {
   ssr: false,
 });
 
+const SantaEffect = dynamic(() => import("./SantaEffect"), {
+  ssr: false,
+});
+
 const RedEnvelopeEffect = dynamic(() => import("./RedEnvelopeEffect"), {
   ssr: false,
 });
@@ -32,6 +36,7 @@ export default function EffectManager() {
     intensity,
     redEnvelopeSettings,
     snowSettings,
+    santaSettings,
     excludedPaths,
     loaded,
   } = useSelector((state: RootState) => state.effectSettings);
@@ -61,9 +66,11 @@ export default function EffectManager() {
   }, [socket, dispatch]);
 
   const isAdminPage = pathname?.startsWith("/admin");
-  const isPerformanceCriticalPage =
+  // Snow and Santa run everywhere (snow is lighter on phones, see SnowEffect); other pages are excluded from the
+  // admin "excluded paths" setting. Red envelopes stay off the product pages.
+  const isProductPage =
     pathname === "/products" || pathname?.startsWith("/products/");
-  
+
   // Check exclusions
   const isExcluded = excludedPaths?.some((path: string) => {
     if (path === pathname) return true;
@@ -73,7 +80,6 @@ export default function EffectManager() {
 
   if (
     isAdminPage ||
-    isPerformanceCriticalPage ||
     isExcluded ||
     !enabled ||
     !activeEffects ||
@@ -87,7 +93,8 @@ export default function EffectManager() {
       {activeEffects.includes("snow") && (
         <SnowEffect intensity={intensity} snowSettings={snowSettings} />
       )}
-      {activeEffects.includes("redEnvelope") && (
+      {activeEffects.includes("santa") && <SantaEffect santaSettings={santaSettings} />}
+      {activeEffects.includes("redEnvelope") && !isProductPage && (
         <RedEnvelopeEffect
           intensity={intensity}
           redEnvelopeSettings={redEnvelopeSettings}

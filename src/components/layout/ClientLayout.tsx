@@ -10,6 +10,7 @@ import { clearLastAction } from "@/store/slices/cartSlice";
 import { SettingsSocketProvider } from "@/components/providers/SettingsSocketProvider";
 import Header from "@/components/layout/Header";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
+import { PageEnter } from "@/components/PageEnter";
 
 // Dynamic imports for non-critical interactive widgets
 const EffectManager = dynamic(() => import("@/components/effects/EffectManager"), {
@@ -91,10 +92,11 @@ export function ClientLayout({ children, footer }: ClientLayoutProps) {
   return (
     <div className="min-h-screen bg-black flex flex-col">
       <ScrollToTop />
+      <PageEnter />
       <Header />
       <SettingsSocketProvider>
         {isRuntimeReady && <EffectManager />}
-        <main className="flex-1">
+        <main data-page className="flex-1">
           <ErrorBoundary
             messages={{
               title: tError("title"),

@@ -111,19 +111,11 @@ function buildPreloadSrcSet(rawUrl: string): string {
 export const revalidate = 3600;
 export const dynamicParams = true;
 
+// No product page is rendered at build time: an empty list makes each page render on its first
+// visit and then serve from the ISR cache (revalidate above). Pre-rendering every product in all
+// three locales made each build generate ~1 100 pages (minutes of build, ~800 MB in .next).
 export async function generateStaticParams() {
-  try {
-    const res = await fetch(
-      `${getApiUrl("products/public")}?limit=500&locale=vi`,
-      { next: { revalidate: 3600 } }
-    );
-    if (!res.ok) return [];
-    const data = await res.json();
-    const items: Array<{ slug: string }> = data.data?.items ?? [];
-    return items.map(({ slug }) => ({ slug }));
-  } catch {
-    return [];
-  }
+  return [];
 }
 
 async function getProduct(slug: string, locale: string): Promise<Product | null> {

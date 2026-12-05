@@ -66,8 +66,8 @@ const nextConfig: NextConfig = {
     proxyClientMaxBodySize: "120mb",
     // Split CSS by route more aggressively to reduce shared blocking CSS.
     cssChunking: "strict",
-    // Inline critical CSS into HTML to reduce render-blocking stylesheet requests.
-    inlineCss: true,
+    // inlineCss is left off: it inlines the whole stylesheet (~120-140 KB) into every HTML
+    // response, which browsers cannot cache across pages. A separate CSS file is cached once.
     optimizePackageImports: [
       "lucide-react",
       "react-loading-skeleton",
@@ -110,8 +110,9 @@ const nextConfig: NextConfig = {
       { source: "/images/:path*", headers: [staticAssetCache] },
     ];
   },
-  // Compression
-  compress: true,
+  // nginx compresses responses (Brotli, gzip fallback; /etc/nginx/nginx.conf). Compressing here too
+  // would cost Node CPU and make nginx cache a separate gzip copy per asset.
+  compress: false,
   modularizeImports: {
     "@lexical/react": {
       transform: "@lexical/react/{{member}}",
@@ -120,7 +121,7 @@ const nextConfig: NextConfig = {
 };
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
-import { withSentryConfig } from "@sentry/nextjs";
+import { withSentryConfig } from "@sentry/nextjs/config";
 
 const finalConfig = withBundleAnalyzer(withNextIntl(nextConfig));
 

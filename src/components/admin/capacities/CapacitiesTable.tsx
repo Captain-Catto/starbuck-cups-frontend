@@ -3,6 +3,8 @@ import { Edit2, Trash2, Eye, EyeOff, Package } from "lucide-react";
 import type { Capacity, PaginationMeta } from "@/types";
 import { Pagination } from "@/components/ui/Pagination";
 import { TableSkeletonRows } from "@/components/admin/TableSkeletonRows";
+import { useRole } from "@/hooks/useRole";
+import { PERMISSIONS } from "@/lib/permissions";
 
 interface CapacityWithCount extends Capacity {
   _count?: {
@@ -37,14 +39,17 @@ const CapacityRow = memo(function CapacityRow({
   onDelete,
   onToggleStatus,
 }: CapacityRowProps) {
+  // View-only accounts see the rows but not the edit / toggle / delete controls
+  const { can } = useRole();
+  const canManage = can(PERMISSIONS.CATALOG_MANAGE);
   const isLoading = actionLoading === capacity.id;
   return (
     <tr
       role="button"
       tabIndex={0}
-      className="hover:bg-gray-700 cursor-pointer"
-      onClick={() => onEdit(capacity)}
-      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onEdit(capacity)}
+      className={`hover:bg-gray-700 ${canManage ? "cursor-pointer" : ""}`}
+      onClick={() => canManage && onEdit(capacity)}
+      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && canManage && onEdit(capacity)}
     >
       <td className="px-6 py-4 whitespace-nowrap">
         <div>
@@ -77,7 +82,7 @@ const CapacityRow = memo(function CapacityRow({
         </div>
       </td>
       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-        <div className="flex items-center justify-end gap-2">
+        <div className={`flex items-center justify-end gap-2 ${canManage ? "" : "hidden"}`}>
           <button type="button"
             onClick={(e) => { e.stopPropagation(); onEdit(capacity); }}
             disabled={isLoading}

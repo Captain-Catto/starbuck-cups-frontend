@@ -3,6 +3,7 @@
 import type { Product, Category, Color, Capacity } from "@/types";
 import { UpdateProductForm } from "./UpdateProductForm";
 import { CreateProductForm } from "./CreateProductForm";
+import { exitWithGhost } from "@/lib/motion";
 
 // Extended product type for admin operations
 interface AdminProduct extends Omit<Product, "stockQuantity"> {
@@ -34,9 +35,9 @@ export default function ProductModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-white sm:flex sm:items-center sm:justify-center sm:bg-zinc-950/60 sm:p-4">
+    <div ref={exitWithGhost} className="motion-backdrop fixed inset-0 z-50 bg-white sm:flex sm:items-center sm:justify-center sm:bg-zinc-950/60 sm:p-4">
       {/* Full-screen sheet on phones (one scroll area, sticky action bar); centered dialog from sm up. */}
-      <div className="h-dvh w-full overflow-y-auto overscroll-contain bg-white sm:h-auto sm:max-h-[90vh] sm:max-w-2xl sm:rounded-lg">
+      <div className="motion-dialog h-dvh w-full overflow-y-auto overscroll-contain bg-white sm:h-auto sm:max-h-[90vh] sm:max-w-2xl sm:rounded-lg">
         {product ? (
           <UpdateProductForm
             productId={product.id}

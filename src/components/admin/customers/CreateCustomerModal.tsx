@@ -5,6 +5,7 @@ import { useSelector } from "react-redux";
 import { X, User, MapPin, Save } from "lucide-react";
 import { toast } from "sonner";
 import type { RootState } from "@/store";
+import { exitWithGhost } from "@/lib/motion";
 
 interface CreateCustomerModalProps {
   isOpen: boolean;
@@ -397,8 +398,8 @@ export default function CreateCustomerModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-zinc-950 bg-opacity-50 flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+    <div ref={exitWithGhost} className="motion-backdrop fixed inset-0 bg-zinc-950 bg-opacity-50 flex items-center justify-center p-4 z-50">
+      <div className="motion-dialog bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         <ModalHeader onClose={handleClose} />
 
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6">

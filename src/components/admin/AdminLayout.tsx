@@ -50,7 +50,10 @@ import {
   Newspaper,
   UserCog,
   ShieldCheck,
+  ScrollText,
 } from "lucide-react";
+import { exitWithGhost } from "@/lib/motion";
+import { PageEnter } from "@/components/PageEnter";
 
 interface SidebarItem {
   icon: React.ComponentType<{ className?: string }>;
@@ -378,7 +381,7 @@ function AdminMainContent({
   children: React.ReactNode;
 }) {
   return (
-    <main className="min-w-0 flex-1 bg-zinc-950 p-3 pb-24 sm:p-6 sm:pb-24 lg:pb-6">
+    <main data-page className="min-w-0 flex-1 bg-zinc-950 p-3 pb-24 sm:p-6 sm:pb-24 lg:pb-6">
       {isAdminReady ? (
         children
       ) : (
@@ -403,7 +406,8 @@ function SidebarOverlay({
 
   return (
     <div
-      className="fixed inset-0 z-40 bg-zinc-950/75 lg:hidden"
+      ref={exitWithGhost}
+      className="motion-backdrop fixed inset-0 z-40 bg-zinc-950/75 lg:hidden"
       onClick={onClose}
       role="presentation"
     />
@@ -426,6 +430,7 @@ const SIDEBAR_PERMISSIONS: Record<string, PermissionKey> = {
   "/admin/statistics": PERMISSIONS.DASHBOARD_VIEW,
   "/admin/users": PERMISSIONS.USERS_MANAGE,
   "/admin/roles": PERMISSIONS.ROLES_MANAGE,
+  "/admin/audit-logs": PERMISSIONS.USERS_MANAGE,
   "/admin/settings": PERMISSIONS.SETTINGS_MANAGE,
 };
 
@@ -484,8 +489,10 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   const { isConnected, unreadCount } = useSocket();
 
   // Get pending consultations count
-  const { pendingCount, refetch: refetchPendingCount } =
-    usePendingConsultations();
+  // Skipped while a temporary password is pending or without consultations.view (both get 403)
+  const { pendingCount, refetch: refetchPendingCount } = usePendingConsultations(
+    !mustChangePassword && can(PERMISSIONS.CONSULTATIONS_VIEW)
+  );
 
   // Listen for consultation socket events to refresh pending count
   useConsultationSocket({
@@ -567,6 +574,11 @@ export function AdminLayout({ children }: AdminLayoutProps) {
       path: "/admin/roles",
     },
     {
+      icon: ScrollText,
+      label: "Nhật ký thao tác",
+      path: "/admin/audit-logs",
+    },
+    {
       icon: Settings,
       label: "Cấu hình Hiệu ứng",
       path: "/admin/settings",
@@ -627,6 +639,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
 
   return (
     <div className="min-h-screen bg-zinc-950 flex">
+      <PageEnter />
       <AdminSidebar
         sidebarOpen={sidebarOpen}
         sidebarItems={sidebarItems}

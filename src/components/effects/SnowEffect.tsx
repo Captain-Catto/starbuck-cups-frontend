@@ -41,6 +41,12 @@ export default function SnowEffect({
     const canvas = canvasRef.current;
     if (!canvas) return;
 
+    // Visitors who turned on "reduce motion" in their OS get no snow at all.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Phones and small tablets (touch screen, narrow): half the flakes, so scrolling image-heavy
+    // pages such as the product pages stays smooth. Desktop keeps the full amount.
+    const isPhone = window.matchMedia("(pointer: coarse) and (max-width: 1023px)").matches;
+
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     let requestId = 0;
@@ -61,7 +67,7 @@ export default function SnowEffect({
       if (intensity === "high") count = 200;
 
       // Apply density multiplier
-      count = Math.floor(count * density);
+      count = Math.floor(count * density * (isPhone ? 0.5 : 1));
 
       const snowflakes: Snowflake[] = [];
       for (let i = 0; i < count; i++) {

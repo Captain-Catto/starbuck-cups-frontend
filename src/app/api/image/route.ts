@@ -27,7 +27,13 @@ const CACHE_DIR = getCacheDir();
 fs.mkdir(CACHE_DIR, { recursive: true }).catch(() => {});
 
 // Deduplicate concurrent requests for the same image to prevent thundering herd
-const inFlight = new Map<string, Promise<Buffer>>();
+interface ProcessedImage {
+  image: Buffer;
+  // true when the source could not be fetched and the placeholder was rendered instead
+  isFallback: boolean;
+}
+
+const inFlight = new Map<string, Promise<ProcessedImage>>();
 
 const DEFAULT_IMAGE_WIDTH = 1200;
 const MAX_IMAGE_WIDTH = 1920;
@@ -135,23 +141,40 @@ function parseImageUrl(url: string) {
   }
 }
 
+// Scrapers that lift image links out of the page's RSC payload, where React writes "&" as
+// "\u0026", request them with the escape left in (usually minus the backslash). The w/q/f
+// parameters then arrive glued to `url` ("...id=XYZu0026w=800u0026q=85") and the source fetch
+// fails. Split them back out so those requests get the real image.
+const ESCAPED_PARAM = /\\?u0026([wqf])=([^&]*?)(?=\\?u0026[wqf]=|$)/g;
+
+function splitEscapedParams(rawUrl: string | null) {
+  const params = new Map<string, string>();
+  const url = rawUrl?.replace(ESCAPED_PARAM, (_match, key: string, value: string) => {
+    params.set(key, value);
+    return "";
+  }) ?? null;
+  return { url, params };
+}
+
 export async function GET(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams;
-    let url = searchParams.get("url");
+    const recovered = splitEscapedParams(searchParams.get("url"));
+    const param = (key: "w" | "q" | "f") => searchParams.get(key) ?? recovered.params.get(key) ?? null;
+    let url = recovered.url;
     const width = parseIntegerParam(
-      searchParams.get("w"),
+      param("w"),
       DEFAULT_IMAGE_WIDTH,
       64,
       MAX_IMAGE_WIDTH
     );
     const quality = parseIntegerParam(
-      searchParams.get("q"),
+      param("q"),
       DEFAULT_IMAGE_QUALITY,
       MIN_IMAGE_QUALITY,
       MAX_IMAGE_QUALITY
     );
-    const format = searchParams.get("f") || "webp";
+    const format = param("f") || "webp";
 
     if (!url) {
       return NextResponse.json(
@@ -201,7 +224,7 @@ export async function GET(request: NextRequest) {
     // Deduplicate concurrent requests for the same cache key
     let processPromise = inFlight.get(cacheKey);
     if (!processPromise) {
-      processPromise = (async (): Promise<Buffer> => {
+      processPromise = (async (): Promise<ProcessedImage> => {
         let imageBuffer: Buffer;
         let isFallback = false;
         try {
@@ -243,18 +266,21 @@ export async function GET(request: NextRequest) {
           fs.writeFile(cachePath, optimizedImage).catch(() => {});
         }
 
-        return optimizedImage;
+        return { image: optimizedImage, isFallback };
       })();
 
       inFlight.set(cacheKey, processPromise);
       processPromise.finally(() => inFlight.delete(cacheKey));
     }
 
-    const optimizedImage = await processPromise;
+    const { image: optimizedImage, isFallback } = await processPromise;
     return new NextResponse(optimizedImage as unknown as BodyInit, {
       headers: {
         "Content-Type": `image/${format}`,
-        "Cache-Control": "public, max-age=31536000, immutable",
+        // The placeholder must not be cached (by browsers or by the nginx cache in front of this
+        // route): a source that failed once, e.g. a Drive hiccup, would otherwise stay a
+        // placeholder for a year.
+        "Cache-Control": isFallback ? "no-store" : "public, max-age=31536000, immutable",
       },
     });
   } catch (error) {
