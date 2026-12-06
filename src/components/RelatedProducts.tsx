@@ -2,57 +2,20 @@
 
 import "swiper/css";
 import "swiper/css/navigation";
-import { useEffect, useMemo } from "react";
 import { Product } from "@/types";
-import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { useAppDispatch } from "@/store/hooks";
 import { addToCart } from "@/store/slices/cartSlice";
-import { fetchRelatedProducts } from "@/store/slices/productsSlice";
 import ProductCard from "@/components/ProductCard";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation } from "swiper/modules";
-import { useLocale } from "next-intl";
 
-export default function RelatedProducts() {
+// Products come from the server (getRelatedProducts) so their links are in the page HTML.
+export default function RelatedProducts({ products: relatedProducts }: { products: Product[] }) {
   const dispatch = useAppDispatch();
-  const locale = useLocale();
-
-  const currentProduct = useAppSelector((state) => state.products.currentProduct);
-  const relatedProducts = useAppSelector((state) => state.products.relatedProducts);
-  const loading = useAppSelector((state) => state.products.relatedProductsLoading);
-
-  // Stable string of category IDs — only changes when actual IDs change
-  const categoryIdsKey = useMemo(
-    () => currentProduct?.productCategories?.map((pc) => pc.category.id).sort().join(",") ?? "",
-    [currentProduct?.productCategories]
-  );
-
-  useEffect(() => {
-    if (!categoryIdsKey || !currentProduct?.id) return;
-    dispatch(
-      fetchRelatedProducts({
-        categoryIds: categoryIdsKey.split(","),
-        currentProductId: currentProduct.id,
-        limit: 10,
-        locale,
-      })
-    );
-  }, [categoryIdsKey, currentProduct?.id, dispatch, locale]);
 
   const handleAddToCart = (product: Product) => {
     dispatch(addToCart({ product }));
   };
-
-  if (loading) {
-    return (
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-        {[...Array(5)].map((_, i) => (
-          <div key={i} className="animate-pulse bg-zinc-800 rounded-2xl overflow-hidden">
-            <div className="aspect-square bg-zinc-700" />
-          </div>
-        ))}
-      </div>
-    );
-  }
 
   if (relatedProducts.length === 0) {
     return null;

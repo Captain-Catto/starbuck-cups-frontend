@@ -56,3 +56,12 @@ export function buildProductsQueryParams({
 
   return params;
 }
+
+/**
+ * Crawlable URL of an unfiltered listing page: the base path for page 1, `${basePath}/page/${n}`
+ * after that. These routes are server-rendered with page n's products; the in-page pagination
+ * itself still switches pages client-side with "?page=n".
+ */
+export function listingPagePath(basePath: string, page: number): string {
+  return page > 1 ? `${basePath}/page/${page}` : basePath;
+}

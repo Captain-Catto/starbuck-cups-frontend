@@ -122,7 +122,9 @@ const HeroSection: React.FC<HeroSectionProps> = ({
           {/* Left text card - Dynamic from promotional banner */}
           <div className="bg-zinc-900 rounded-2xl md:rounded-3xl p-6 md:p-8 lg:p-12 flex flex-col justify-center order-2 lg:order-1">
             <div className="mb-4 md:mb-6">
-              <h1 className="text-2xl md:text-4xl lg:text-5xl font-bold text-white leading-tight">
+              {/* h2, not h1: this is the admin-editable promo text (Vietnamese on every locale);
+                  the page's h1 is the shop heading in HomePage. */}
+              <h2 className="text-2xl md:text-4xl lg:text-5xl font-bold text-white leading-tight">
                 {bannerData.title}
                 {bannerData.highlightText && (
                   <>
@@ -135,7 +137,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
                     </span>
                   </>
                 )}
-              </h1>
+              </h2>
             </div>
             <div
               className="text-gray-300 text-sm md:text-base lg:text-lg mb-6 md:mb-8 leading-relaxed"

@@ -4,6 +4,7 @@ import { Link } from "@/i18n/routing";
 import Image from "next/image";
 import type { News } from "@/types";
 import type { Metadata } from "next";
+import { generateSEO } from "@/lib/seo";
 
 export const revalidate = 600;
 
@@ -31,12 +32,18 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "seo" });
-  return {
+  const [t, newsList] = await Promise.all([
+    getTranslations({ locale, namespace: "seo" }),
+    getNewsList(locale),
+  ]);
+  return generateSEO({
     title: t("newsTitle"),
     description: t("newsDescription"),
-    alternates: { canonical: locale === "vi" ? "https://hasron.vn/news" : `https://hasron.vn/${locale}/news` },
-  };
+    locale,
+    path: "/news",
+    // An empty list is a thin page; keep it out of the index until there are articles.
+    noIndex: newsList.length === 0,
+  });
 }
 
 export default async function NewsPage({
@@ -47,16 +54,19 @@ export default async function NewsPage({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const newsList = await getNewsList(locale);
+  const [newsList, tPage] = await Promise.all([
+    getNewsList(locale),
+    getTranslations({ locale, namespace: "newsPage" }),
+  ]);
 
   return (
     <div className="min-h-screen bg-zinc-950 text-white">
       <div className="container mx-auto px-4 pt-20 pb-12 md:px-6 lg:px-8 md:pt-24">
-        <h1 className="text-3xl font-bold mb-2">Tin tức</h1>
-        <p className="text-gray-400 mb-10">Cập nhật mới nhất về sản phẩm và bộ sưu tập Starbucks</p>
+        <h1 className="text-3xl font-bold mb-2">{tPage("title")}</h1>
+        <p className="text-gray-400 mb-10">{tPage("subtitle")}</p>
 
         {newsList.length === 0 ? (
-          <div className="text-center py-20 text-gray-500">Chưa có bài viết nào.</div>
+          <div className="text-center py-20 text-gray-500">{tPage("empty")}</div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {newsList.map((news) => {

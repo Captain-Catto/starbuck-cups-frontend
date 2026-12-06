@@ -5,6 +5,8 @@ import { Link } from "@/i18n/routing";
 import Image from "next/image";
 import type { News } from "@/types";
 import type { Metadata } from "next";
+import { generateSEO, siteConfig } from "@/lib/seo";
+import { locales } from "@/i18n/config";
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -50,17 +52,30 @@ export async function generateMetadata({
   const t = news.translations?.find((tr) => tr.locale === locale) ?? news.translations?.[0];
   const title = t?.metaTitle || t?.title || "";
   const description = t?.metaDescription || t?.summary || "";
-  const canonical = locale === "vi" ? `https://hasron.vn/news/${slug}` : `https://hasron.vn/${locale}/news/${slug}`;
+  // Locales with their own translation; the others show a fallback and canonicalise to Vietnamese.
+  const contentLocales = locales.filter((l) =>
+    news.translations?.some((tr) => tr.locale === l && tr.title)
+  );
 
-  return {
-    title: title ? `${title} | Hasron` : "Hasron",
+  const metadata = generateSEO({
+    title,
     description,
-    alternates: { canonical },
+    locale,
+    path: `/news/${slug}`,
+    contentLocales: contentLocales.includes("vi") ? contentLocales : ["vi", ...contentLocales],
+    shortTitle: true,
     openGraph: {
       title,
       description,
-      url: canonical,
-      images: news.thumbnail ? [{ url: news.thumbnail }] : [],
+      image: news.thumbnail || siteConfig.image,
+      url: `/news/${slug}`,
+      type: "article",
+    },
+  });
+  return {
+    ...metadata,
+    openGraph: {
+      ...metadata.openGraph,
       type: "article",
       publishedTime: news.publishedAt ?? undefined,
     },
@@ -88,13 +103,16 @@ export default async function NewsDetailPage({
     image: news.thumbnail ? [news.thumbnail] : [],
     datePublished: news.publishedAt ?? news.createdAt,
     dateModified: news.updatedAt,
-    author: { "@type": "Organization", name: "Hasron", url: "https://hasron.vn" },
+    author: { "@type": "Organization", name: siteConfig.name, url: siteConfig.url },
     publisher: {
       "@type": "Organization",
-      name: "Hasron",
-      logo: { "@type": "ImageObject", url: "https://hasron.vn/logo.png" },
+      name: siteConfig.name,
+      logo: { "@type": "ImageObject", url: `${siteConfig.url}/logo.png` },
     },
-    mainEntityOfPage: { "@type": "WebPage", "@id": `https://hasron.vn/${locale}/news/${slug}` },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `${siteConfig.url}${locale === "vi" ? "" : `/${locale}`}/news/${slug}`,
+    },
   };
 
   return (

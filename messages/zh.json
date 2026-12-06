@@ -58,7 +58,8 @@
     "contactVia": "通过",
     "or": "或",
     "toGetConsultation": "联系我们获取24/7咨询",
-    "allRightsReserved": "版权所有。"
+    "allRightsReserved": "版权所有。",
+    "categories": "产品分类"
   },
   "contacts": {
     "title": "联系我们",
@@ -215,8 +216,9 @@
     "productsIntroP2": "收藏系列涵盖Stanley联名保温杯、镶钻冷饮杯、不锈钢水瓶、陶瓷马克杯及玻璃杯。Been There系列、Reserve Roastery限定款和城市专属系列持续更新。",
     "productsIntroP3": "95%以上商品长期备货。每件商品发货前均经严格检验。胡志明市提供当日极速配送，全国各地通过可靠物流送达。",
     "productsIntroP4": "使用筛选器按类别、颜色或容量查找商品。客服团队24/7在线，欢迎通过Zalo联系或拨打0896 686 008获取免费咨询。",
-    "newsTitle": "新闻 | Hasron",
-    "newsDescription": "正品星巴克杯、限量版收藏系列及收藏趋势的最新资讯与文章。"
+    "newsTitle": "新闻",
+    "newsDescription": "正品星巴克杯、限量版收藏系列及收藏趋势的最新资讯与文章。",
+    "pageSuffix": "第 {page} 页"
   },
   "floating": {
     "openContact": "打开联系菜单",
@@ -253,5 +255,10 @@
     "zoomOut": "缩小",
     "resetZoom": "重置缩放",
     "thumbnailAlt": "缩略图 {index}"
+  },
+  "newsPage": {
+    "title": "新闻",
+    "subtitle": "星巴克产品与系列的最新动态",
+    "empty": "暂无文章。"
   }
 }

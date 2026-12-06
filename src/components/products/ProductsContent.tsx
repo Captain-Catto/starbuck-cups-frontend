@@ -33,6 +33,9 @@ interface ProductsContentProps {
   initialProducts?: Product[];
   initialPaginationData?: InitialPaginationData | null;
   initialQueryKey?: string;
+  getPageHref?: (page: number) => string;
+  /** Visible page heading (the page's only h1). */
+  heading?: string;
 }
 
 export function ProductsContent({
@@ -56,6 +59,8 @@ export function ProductsContent({
   initialProducts,
   initialPaginationData,
   initialQueryKey,
+  getPageHref,
+  heading,
 }: ProductsContentProps) {
   const tCommon = useTranslations("common");
 
@@ -71,6 +76,10 @@ export function ProductsContent({
           ),
         ]}
       />
+
+      {heading && (
+        <h1 className="text-2xl md:text-3xl font-bold text-white">{heading}</h1>
+      )}
 
       {/* Filter Badges */}
       <FilterBadges
@@ -101,6 +110,7 @@ export function ProductsContent({
         initialProducts={initialProducts}
         initialPaginationData={initialPaginationData}
         initialQueryKey={initialQueryKey}
+        getPageHref={getPageHref}
       />
     </div>
   );

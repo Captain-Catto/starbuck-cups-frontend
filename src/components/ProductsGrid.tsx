@@ -33,6 +33,8 @@ interface ProductsGridProps {
   initialProducts?: Product[];
   initialPaginationData?: PaginationData | null;
   initialQueryKey?: string;
+  /** Crawlable URL per page for the pagination links (unfiltered listings only). */
+  getPageHref?: (page: number) => string;
 }
 
 const EMPTY_PRODUCTS: Product[] = [];
@@ -48,6 +50,7 @@ export default function ProductsGrid({
   initialProducts = EMPTY_PRODUCTS,
   initialPaginationData = null,
   initialQueryKey,
+  getPageHref,
 }: ProductsGridProps) {
   const t = useTranslations("filters");
   const locale = useLocale();
@@ -288,6 +291,7 @@ export default function ProductsGrid({
               total_pages: paginationData.totalPages,
             }}
             onPageChange={handlePageChange}
+            getPageHref={getPageHref}
           />
         </div>
       )}

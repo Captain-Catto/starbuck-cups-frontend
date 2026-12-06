@@ -10,6 +10,9 @@ import { ProductsContent } from "@/components/products/ProductsContent";
 import { Cart } from "@/components/ui/Cart";
 import type { CapacityRange, Category, Color, Capacity, Product } from "@/types";
 import { exitWithGhost } from "@/lib/motion";
+import { listingPagePath } from "@/lib/products-query";
+
+const BASE_PATH = "/products";
 
 interface InitialPaginationData {
   totalPages: number;
@@ -24,6 +27,10 @@ interface ProductsPageClientProps {
   initialCategories?: Category[];
   initialColors?: Color[];
   initialCapacities?: Capacity[];
+  /** Visible h1 of the listing. */
+  heading?: string;
+  /** Page the server rendered (1, or n on the /page/n routes). */
+  initialPage?: number;
 }
 
 const EMPTY_PRODUCTS: Product[] = [];
@@ -46,6 +53,8 @@ function ProductsPageClientContent({
   initialCategories = EMPTY_CATEGORIES,
   initialColors = EMPTY_COLORS,
   initialCapacities = EMPTY_CAPACITIES,
+  heading,
+  initialPage = 1,
 }: ProductsPageClientProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -77,6 +86,8 @@ function ProductsPageClientContent({
     initialColors,
     initialCapacities,
     searchParams,
+    initialPage,
+    basePath: BASE_PATH,
   });
 
   const handleSearchChange = (value: string) => {
@@ -161,7 +172,11 @@ function ProductsPageClientContent({
     clearFilters();
   };
 
-  const useInitialServerData = !hasActiveFilters && currentPage === 1;
+  const useInitialServerData = !hasActiveFilters && currentPage === initialPage;
+  // Unfiltered pages have a server-rendered URL (/products/page/n) the pagination can link to.
+  const getPageHref = hasActiveFilters
+    ? undefined
+    : (page: number) => listingPagePath(BASE_PATH, page);
 
   return (
     <div className="min-h-screen bg-zinc-950 text-white">
@@ -224,6 +239,8 @@ function ProductsPageClientContent({
                 useInitialServerData ? initialPaginationData : undefined
               }
               initialQueryKey={useInitialServerData ? initialQueryKey : undefined}
+              getPageHref={getPageHref}
+              heading={heading}
             />
           </div>
         </div>

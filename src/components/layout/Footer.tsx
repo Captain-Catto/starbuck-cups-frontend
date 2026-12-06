@@ -1,6 +1,40 @@
 import { Facebook, Mail, Phone, MapPin } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
+import { getFilterCategories } from "@/lib/listing-data";
+
+/**
+ * Links to every category on every page. Category pages are the main landing pages, and nothing
+ * else in the server HTML linked to them (the header/filter menus render on the client).
+ */
+async function FooterCategories() {
+  const [t, categories] = await Promise.all([
+    getTranslations("footer"),
+    getFilterCategories(),
+  ]);
+  const active = categories.filter((c) => c.isActive !== false);
+  if (active.length === 0) return null;
+
+  return (
+    <nav className="mt-10 pt-8 border-t border-neutral-900" aria-label={t("categories")}>
+      <h3 className="text-xl font-bold mb-4">{t("categories")}</h3>
+      <ul className="flex flex-wrap gap-x-6 gap-y-2">
+        {active.map((category) => (
+          <li key={category.id}>
+            <Link
+              href={`/category/${category.slug}`}
+              prefetch={false}
+              className="text-sm text-neutral-300 hover:text-white transition-colors"
+            >
+              {category.name}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
 
 export function Footer() {
   const t = useTranslations("footer");
@@ -139,6 +173,8 @@ export function Footer() {
             </div>
           </div>
         </div>
+
+        <FooterCategories />
 
         {/* Bottom Bar */}
         <div className="mt-8 pt-8 border-t border-neutral-900">

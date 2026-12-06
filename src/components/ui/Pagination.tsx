@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/routing";
 
 interface PaginationData {
   current_page: number;
@@ -17,6 +18,52 @@ interface PaginationProps {
   onPageChange?: (page: number) => void;
   showPages?: number;
   className?: string;
+  /**
+   * When given, page controls are real links to this URL so crawlers can follow them (the
+   * unfiltered listing has a server-rendered /page/n route). A plain click still calls
+   * onPageChange instead of navigating; ctrl/cmd-click opens the link in a new tab.
+   */
+  getPageHref?: (page: number) => string;
+}
+
+interface PageControlProps {
+  page: number;
+  getPageHref?: (page: number) => string;
+  onPageChange?: (page: number) => void;
+  className: string;
+  children: React.ReactNode;
+  "aria-label"?: string;
+  title?: string;
+}
+
+function PageControl({
+  page,
+  getPageHref,
+  onPageChange,
+  children,
+  ...rest
+}: PageControlProps) {
+  if (getPageHref) {
+    return (
+      <Link
+        href={getPageHref(page)}
+        prefetch={false}
+        onClick={(e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+          e.preventDefault();
+          onPageChange?.(page);
+        }}
+        {...rest}
+      >
+        {children}
+      </Link>
+    );
+  }
+  return (
+    <button type="button" onClick={() => onPageChange?.(page)} {...rest}>
+      {children}
+    </button>
+  );
 }
 
 function classNames(...classes: string[]) {
@@ -28,6 +75,7 @@ export function Pagination({
   onPageChange,
   showPages = 5,
   className = "",
+  getPageHref,
 }: PaginationProps) {
   const t = useTranslations("pagination");
   const [isInputMode, setIsInputMode] = useState(false);
@@ -124,21 +172,25 @@ export function Pagination({
     >
       <div className="flex items-center gap-x-1">
         {/* Previous Page */}
-        <button type="button"
-          onClick={() =>
-            onPageChange && onPageChange(Math.max(1, currentPage - 1))
-          }
-          disabled={!has_prev}
-          className={classNames(
-            "relative inline-flex items-center p-2 text-sm font-medium rounded-lg transition-colors",
-            !has_prev
-              ? "text-zinc-700 cursor-not-allowed bg-zinc-900 border border-zinc-800"
-              : "text-zinc-300 bg-zinc-900 border border-zinc-700 hover:bg-zinc-800 hover:text-white cursor-pointer"
-          )}
-          aria-label={t("previousPage")}
-        >
-          <ChevronLeft className="size-4" />
-        </button>
+        {has_prev ? (
+          <PageControl
+            page={Math.max(1, currentPage - 1)}
+            getPageHref={getPageHref}
+            onPageChange={onPageChange}
+            className="relative inline-flex items-center p-2 text-sm font-medium rounded-lg transition-colors text-zinc-300 bg-zinc-900 border border-zinc-700 hover:bg-zinc-800 hover:text-white cursor-pointer"
+            aria-label={t("previousPage")}
+          >
+            <ChevronLeft className="size-4" />
+          </PageControl>
+        ) : (
+          <button type="button"
+            disabled
+            className="relative inline-flex items-center p-2 text-sm font-medium rounded-lg transition-colors text-zinc-700 cursor-not-allowed bg-zinc-900 border border-zinc-800"
+            aria-label={t("previousPage")}
+          >
+            <ChevronLeft className="size-4" />
+          </button>
+        )}
 
         {/* Mobile Version - Shows on < lg (1024px) */}
         <div className="flex lg:hidden">
@@ -181,12 +233,14 @@ export function Pagination({
           {/* First page */}
           {desktopPages[0] > 1 && (
             <>
-              <button type="button"
-                onClick={() => onPageChange && onPageChange(1)}
+              <PageControl
+                page={1}
+                getPageHref={getPageHref}
+                onPageChange={onPageChange}
                 className="relative inline-flex items-center px-4 py-2 text-sm font-medium text-zinc-300 bg-zinc-900 border border-zinc-700 rounded-lg hover:bg-zinc-800 transition-colors cursor-pointer"
               >
                 1
-              </button>
+              </PageControl>
               {desktopPages[0] > 2 && (
                 <span className="relative inline-flex items-center px-4 py-2 text-sm font-medium text-zinc-500">
                   …
@@ -196,21 +250,27 @@ export function Pagination({
           )}
 
           {/* Page numbers */}
-          {desktopPages.map((page) => (
-            <button type="button"
-              key={page}
-              onClick={() => onPageChange && onPageChange(page)}
-              className={classNames(
-                "relative inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg transition-colors",
-                page === currentPage
-                  ? "bg-white text-black font-semibold cursor-default"
-                  : "text-zinc-300 bg-zinc-900 border border-zinc-700 hover:bg-zinc-800 hover:text-white cursor-pointer"
-              )}
-              aria-current={page === currentPage ? "page" : undefined}
-            >
-              {page}
-            </button>
-          ))}
+          {desktopPages.map((page) =>
+            page === currentPage ? (
+              <button type="button"
+                key={page}
+                className="relative inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg transition-colors bg-white text-black font-semibold cursor-default"
+                aria-current="page"
+              >
+                {page}
+              </button>
+            ) : (
+              <PageControl
+                key={page}
+                page={page}
+                getPageHref={getPageHref}
+                onPageChange={onPageChange}
+                className="relative inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg transition-colors text-zinc-300 bg-zinc-900 border border-zinc-700 hover:bg-zinc-800 hover:text-white cursor-pointer"
+              >
+                {page}
+              </PageControl>
+            )
+          )}
 
           {/* Jump to page input or Last page */}
           {desktopPages[desktopPages.length - 1] < totalPages && (
@@ -254,32 +314,38 @@ export function Pagination({
                   )}
                 </>
               )}
-              <button type="button"
-                onClick={() => onPageChange && onPageChange(totalPages)}
+              <PageControl
+                page={totalPages}
+                getPageHref={getPageHref}
+                onPageChange={onPageChange}
                 className="relative inline-flex items-center px-4 py-2 text-sm font-medium text-zinc-300 bg-zinc-900 border border-zinc-700 rounded-lg hover:bg-zinc-800 transition-colors cursor-pointer"
               >
                 {totalPages}
-              </button>
+              </PageControl>
             </>
           )}
         </div>
 
         {/* Next Page */}
-        <button type="button"
-          onClick={() =>
-            onPageChange && onPageChange(Math.min(totalPages, currentPage + 1))
-          }
-          disabled={!has_next}
-          className={classNames(
-            "relative inline-flex items-center p-2 text-sm font-medium rounded-lg transition-colors",
-            !has_next
-              ? "text-zinc-700 cursor-not-allowed bg-zinc-900 border border-zinc-800"
-              : "text-zinc-300 bg-zinc-900 border border-zinc-700 hover:bg-zinc-800 hover:text-white cursor-pointer"
-          )}
-          aria-label={t("nextPage")}
-        >
-          <ChevronRight className="size-4" />
-        </button>
+        {has_next ? (
+          <PageControl
+            page={Math.min(totalPages, currentPage + 1)}
+            getPageHref={getPageHref}
+            onPageChange={onPageChange}
+            className="relative inline-flex items-center p-2 text-sm font-medium rounded-lg transition-colors text-zinc-300 bg-zinc-900 border border-zinc-700 hover:bg-zinc-800 hover:text-white cursor-pointer"
+            aria-label={t("nextPage")}
+          >
+            <ChevronRight className="size-4" />
+          </PageControl>
+        ) : (
+          <button type="button"
+            disabled
+            className="relative inline-flex items-center p-2 text-sm font-medium rounded-lg transition-colors text-zinc-700 cursor-not-allowed bg-zinc-900 border border-zinc-800"
+            aria-label={t("nextPage")}
+          >
+            <ChevronRight className="size-4" />
+          </button>
+        )}
       </div>
     </nav>
   );

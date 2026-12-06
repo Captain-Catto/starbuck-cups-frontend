@@ -4,6 +4,8 @@ import { locales, defaultLocale, type Locale } from "@/i18n/config";
 
 export const siteConfig = {
   name: "H's shoucangpu - Collectible Gift Shop",
+  /** Title suffix for pages whose own title is long (products), so Google doesn't cut it off. */
+  shortName: "H's shoucangpu",
   description:
     "Chuyên ly Starbucks, cốc Starbucks chính hãng các nước. Starbucks Cups, Tumbler, bình giữ nhiệt chính hãng. 95% mẫu hàng sẵn, ship hoả tốc HCM. Quà tặng cao cấp, có dịch vụ gói quà.",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://hasron.vn",
@@ -40,10 +42,12 @@ export function generateSEO(
      */
     contentLocales?: readonly Locale[];
     noIndex?: boolean;
+    /** Use the short brand suffix ("| H's shoucangpu") in the <title>. */
+    shortTitle?: boolean;
   }
 ): Metadata {
   const title = seo.title
-    ? `${seo.title} | ${siteConfig.name}`
+    ? `${seo.title} | ${seo.shortTitle ? siteConfig.shortName : siteConfig.name}`
     : siteConfig.name;
   const description = seo.description || siteConfig.description;
 

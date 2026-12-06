@@ -10,6 +10,7 @@ import { ProductsContent } from "@/components/products/ProductsContent";
 import { Cart } from "@/components/ui/Cart";
 import type { CapacityRange, Category, Color, Capacity, Product } from "@/types";
 import { exitWithGhost } from "@/lib/motion";
+import { listingPagePath } from "@/lib/products-query";
 
 interface InitialPaginationData {
   totalPages: number;
@@ -26,6 +27,10 @@ interface CategoryPageClientProps {
   initialCategories?: Category[];
   initialColors?: Color[];
   initialCapacities?: Capacity[];
+  /** Visible h1 of the listing. */
+  heading?: string;
+  /** Page the server rendered (1, or n on the /page/n routes). */
+  initialPage?: number;
 }
 
 const EMPTY_PRODUCTS: Product[] = [];
@@ -50,6 +55,8 @@ function CategoryPageClientContent({
   initialCategories = EMPTY_CATEGORIES,
   initialColors = EMPTY_COLORS,
   initialCapacities = EMPTY_CAPACITIES,
+  heading,
+  initialPage = 1,
 }: CategoryPageClientProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -80,6 +87,8 @@ function CategoryPageClientContent({
     initialColors,
     initialCapacities,
     searchParams,
+    initialPage,
+    basePath: `/category/${categorySlug}`,
   });
 
   // hasActiveFilters: không tính category vì nó luôn được set trên trang này
@@ -169,7 +178,11 @@ function CategoryPageClientContent({
     router.push("/products");
   };
 
-  const useInitialServerData = !hasOtherActiveFilters && currentPage === 1;
+  const useInitialServerData = !hasOtherActiveFilters && currentPage === initialPage;
+  // Unfiltered pages have a server-rendered URL (/category/slug/page/n) the pagination can link to.
+  const getPageHref = hasOtherActiveFilters
+    ? undefined
+    : (page: number) => listingPagePath(`/category/${categorySlug}`, page);
 
   return (
     <div className="container mx-auto px-4 pt-20 pb-4 md:px-6 lg:px-8 md:pt-24 md:pb-8">
@@ -232,6 +245,8 @@ function CategoryPageClientContent({
               useInitialServerData ? initialPaginationData : undefined
             }
             initialQueryKey={useInitialServerData ? initialQueryKey : undefined}
+            getPageHref={getPageHref}
+            heading={heading}
           />
         </div>
       </div>

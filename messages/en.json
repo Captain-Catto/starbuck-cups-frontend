@@ -58,7 +58,8 @@
     "contactVia": "Contact via",
     "or": "or",
     "toGetConsultation": "for 24/7 consultation",
-    "allRightsReserved": "All rights reserved."
+    "allRightsReserved": "All rights reserved.",
+    "categories": "Product categories"
   },
   "contacts": {
     "title": "Contact Us",
@@ -215,8 +216,9 @@
     "productsIntroP2": "The collection includes Stanley Starbucks tumblers, rhinestone cold cups, stainless steel bottles, ceramic mugs and glassware. Limited editions such as the Been There Series, Reserve Roastery Exclusives and City Collections are updated regularly.",
     "productsIntroP3": "Over 95% of items are kept in stock at all times. Each product is carefully inspected before packaging. Same-day express delivery is available in Ho Chi Minh City, with nationwide shipping via trusted carriers.",
     "productsIntroP4": "Use the filters to browse by category, color or capacity. Our team is available 24/7 — contact us via Zalo or call 0896 686 008 for free consultation and fast ordering.",
-    "newsTitle": "News | Hasron",
-    "newsDescription": "Latest news and articles about authentic Starbucks cups, limited edition collections and collectible trends."
+    "newsTitle": "News",
+    "newsDescription": "Latest news and articles about authentic Starbucks cups, limited edition collections and collectible trends.",
+    "pageSuffix": "Page {page}"
   },
   "floating": {
     "openContact": "Open contact menu",
@@ -253,5 +255,10 @@
     "zoomOut": "Zoom out",
     "resetZoom": "Reset zoom",
     "thumbnailAlt": "Thumbnail {index}"
+  },
+  "newsPage": {
+    "title": "News",
+    "subtitle": "The latest on Starbucks products and collections",
+    "empty": "No articles yet."
   }
 }

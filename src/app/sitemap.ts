@@ -179,5 +179,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Fallback to empty array if API fails
   }
 
-  return [...staticPages, ...categoryPages, ...productPages, ...newsPages];
+  // The news index is noindex while it has no articles, so leave it out until then.
+  const listedStaticPages =
+    newsPages.length > 0
+      ? staticPages
+      : staticPages.filter((page) => !/\/news$/.test(page.url));
+
+  return [...listedStaticPages, ...categoryPages, ...productPages, ...newsPages];
 }

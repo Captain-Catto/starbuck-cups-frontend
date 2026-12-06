@@ -8,6 +8,7 @@ import { Cart } from "@/components/ui/Cart";
 import ProductClient from "@/components/ProductClient";
 import { generateSEO, getTranslatedLocales } from "@/lib/seo";
 import { sanitizeHtml } from "@/lib/sanitize-html";
+import { getRelatedProducts } from "@/lib/listing-data";
 import type { Product } from "@/types";
 
 export async function generateMetadata({
@@ -96,6 +97,9 @@ export async function generateMetadata({
     keywords,
     locale,
     contentLocales,
+    // Product names are long; the full "| H's shoucangpu - Collectible Gift Shop" suffix pushed
+    // titles to ~80 chars and Google cut them off.
+    shortTitle: true,
     openGraph: {
       title: `${productName} - ${ogTitleSuffix[locale] ?? ogTitleSuffix.vi}`,
       description,
@@ -161,6 +165,8 @@ export default async function ProductDetailPage({
 
   if (!product) notFound();
 
+  const relatedProducts = await getRelatedProducts(product, locale);
+
   const firstImageUrl = product.productImages?.reduce(
     (firstImage, image) => (image.order < firstImage.order ? image : firstImage),
     product.productImages[0]
@@ -191,7 +197,11 @@ export default async function ProductDetailPage({
       </div>
 
       <div className="container mx-auto px-4 pb-8">
-        <ProductClient product={product} relatedTitle={tProduct("youMayLike")} />
+        <ProductClient
+          product={product}
+          relatedTitle={tProduct("youMayLike")}
+          relatedProducts={relatedProducts}
+        />
       </div>
 
       <Cart />

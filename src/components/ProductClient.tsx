@@ -25,14 +25,16 @@ interface ProductCategory {
 interface Props {
   product: Product;
   relatedTitle: string;
+  /** Server-picked "you may like" products (neighbours in the product's category). */
+  relatedProducts: Product[];
 }
 
-export default function ProductClient({ product, relatedTitle }: Props) {
+export default function ProductClient({ product, relatedTitle, relatedProducts }: Props) {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const t = useTranslations("productDetail");
 
-  // Sync product to Redux so RelatedProducts can read it
+  // Sync product to Redux (state.products.currentProduct)
   useEffect(() => {
     dispatch(setCurrentProduct(product));
 
@@ -184,10 +186,12 @@ export default function ProductClient({ product, relatedTitle }: Props) {
       </div>
 
       {/* Related Products */}
-      <div className="mt-8 bg-zinc-900 border border-zinc-800 rounded-lg p-6">
-        <h3 className="text-xl font-bold text-white mb-6">{relatedTitle}</h3>
-        <RelatedProducts />
-      </div>
+      {relatedProducts.length > 0 && (
+        <div className="mt-8 bg-zinc-900 border border-zinc-800 rounded-lg p-6">
+          <h3 className="text-xl font-bold text-white mb-6">{relatedTitle}</h3>
+          <RelatedProducts products={relatedProducts} />
+        </div>
+      )}
     </>
   );
 }

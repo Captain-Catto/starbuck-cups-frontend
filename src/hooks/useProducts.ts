@@ -67,6 +67,10 @@ interface UseProductsOptions {
   initialColors?: Color[];
   initialCapacities?: Capacity[];
   searchParams?: SearchParamReader;
+  /** Page rendered by the server (the /page/n routes render page n). */
+  initialPage?: number;
+  /** Listing path without /page/n; URL updates and "clear filters" go here. */
+  basePath?: string;
 }
 
 interface ProductFilterState {
@@ -121,7 +125,8 @@ function resolveStateValue<T>(value: React.SetStateAction<T>, current: T): T {
 }
 
 function getFilterStateFromSearchParams(
-  searchParams: SearchParamReader
+  searchParams: SearchParamReader,
+  defaultPage = 1
 ): ProductFilterState {
   const search = searchParams.get("search") || "";
 
@@ -136,7 +141,8 @@ function getFilterStateFromSearchParams(
     },
     showFilters: false,
     sortBy: searchParams.get("sort") || "featured",
-    currentPage: Math.max(1, parseInt(searchParams.get("page") || "1") || 1),
+    // No "?page" means the page in the path (/page/n routes), i.e. defaultPage.
+    currentPage: Math.max(1, parseInt(searchParams.get("page") || `${defaultPage}`) || 1),
   };
 }
 
@@ -206,17 +212,25 @@ export function useProducts(options: UseProductsOptions = {}): UseProductsReturn
     initialColors = [],
     initialCapacities = [],
     searchParams = DEFAULT_SEARCH_PARAMS,
+    initialPage = 1,
   } = options;
 
   const router = useRouter();
-  const pathname = usePathname();
+  const currentPathname = usePathname();
+  // On /products/page/3 filter changes and later page changes go back to the base listing
+  // (/products?page=4), which switches pages client-side.
+  const pathname = options.basePath ?? currentPathname;
 
   // Start from the default filters, not the URL. The products and category pages are ISR, and
   // Next renders a background regeneration with the query string of whichever request triggered
   // it (e.g. a client navigation to "?page=2"), then serves that HTML to everyone: page 1 data
   // with page-2 state, no pagination and no image priority. The server data is always the
-  // default listing anyway; the URL is applied right after hydration (sync effect below).
-  const [filterState, filterDispatch] = useReducer(productFilterReducer, DEFAULT_FILTER_STATE);
+  // default listing (page initialPage); the URL is applied right after hydration (sync effect below).
+  const [filterState, filterDispatch] = useReducer(
+    productFilterReducer,
+    initialPage,
+    (page): ProductFilterState => ({ ...DEFAULT_FILTER_STATE, currentPage: page })
+  );
   const {
     searchQuery,
     debouncedSearchQuery,
@@ -314,9 +328,9 @@ export function useProducts(options: UseProductsOptions = {}): UseProductsReturn
 
     filterDispatch({
       type: "SYNC_FROM_URL",
-      payload: getFilterStateFromSearchParams(searchParams),
+      payload: getFilterStateFromSearchParams(searchParams, initialPage),
     });
-  }, [searchParams, isHydrated]);
+  }, [searchParams, isHydrated, initialPage]);
 
   // Update URL with current filter state
   const updateURL = useCallback(
