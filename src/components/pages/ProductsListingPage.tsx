@@ -106,19 +106,15 @@ export default async function ProductsListingPage({
         />
       </Suspense>
 
-      {/* Intro text, visible below the grid (was a visually hidden block). First page only,
-          so the paginated pages don't repeat it. */}
+      {/* Intro text: in the HTML for search engines, visually hidden for customers. First page
+          only, so the paginated pages don't repeat it. */}
       {page === 1 && (
-        <section className="bg-zinc-950">
-          <div className="container mx-auto px-4 pb-12 md:px-6 lg:px-8">
-            <div className="max-w-4xl space-y-3 text-sm leading-relaxed text-zinc-400">
-              <p>{t("productsIntroP1")}</p>
-              <p>{t("productsIntroP2")}</p>
-              <p>{t("productsIntroP3")}</p>
-              <p>{t("productsIntroP4")}</p>
-            </div>
-          </div>
-        </section>
+        <div className="sr-only">
+          <p>{t("productsIntroP1")}</p>
+          <p>{t("productsIntroP2")}</p>
+          <p>{t("productsIntroP3")}</p>
+          <p>{t("productsIntroP4")}</p>
+        </div>
       )}
     </>
   );

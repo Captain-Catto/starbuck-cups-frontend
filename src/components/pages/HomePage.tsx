@@ -54,14 +54,12 @@ const HomePage: React.FC<HomePageProps> = ({
         promotionalBanner={promotionalBanner}
       />
 
-      {/* Shop heading and intro — the page's only h1, visible (it used to be visually hidden,
-          which Google gives little weight). */}
+      {/* Shop heading — the page's only h1, visible. The intro under it is in the HTML for
+          search engines but visually hidden for customers. */}
       <section className="pt-4 md:pt-6">
         <div className="container mx-auto px-6">
           <h1 className="text-2xl md:text-3xl font-bold text-white">{t("h1Title")}</h1>
-          <p className="mt-2 max-w-3xl text-sm md:text-base leading-relaxed text-zinc-400">
-            {t("h1Description")}
-          </p>
+          <p className="sr-only">{t("h1Description")}</p>
         </div>
       </section>
 

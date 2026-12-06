@@ -127,12 +127,12 @@ export default async function CategoryListingPage({
         />
       </Suspense>
 
-      {/* Category description, visible below the grid (was a visually hidden block). First
-          page only, so the paginated pages don't repeat it. */}
+      {/* Category description: in the HTML for search engines, visually hidden for customers.
+          First page only, so the paginated pages don't repeat it. */}
       {page === 1 && cleanDescription && (
-        <section className="container mx-auto px-4 pb-12 md:px-6 lg:px-8">
-          <p className="max-w-4xl text-sm leading-relaxed text-zinc-400">{cleanDescription}</p>
-        </section>
+        <div className="sr-only">
+          <p>{cleanDescription}</p>
+        </div>
       )}
     </div>
   );
