@@ -8,8 +8,11 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/products", "/products/*", "/en/*", "/zh/*", "/contacts", "/api/image"],
-        disallow: ["/admin/*", "/api/products*", "/api/categories*", "/api/colors*", "/api/orders*", "/_next/*"],
+        // /api/image serves every product image (cards, og:image, JSON-LD), so it must stay
+        // crawlable for Google Images and product results; the longer Allow wins over "/api/".
+        // /_next/ is not blocked: Google needs the CSS/JS chunks to render the pages.
+        allow: ["/", "/api/image"],
+        disallow: ["/admin", "/api/"],
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,

@@ -20,6 +20,9 @@ export async function generateMetadata({
     title: t("cartPageTitle") || "Giỏ hàng | Starbucks",
     description: t("cartPageDescription") || "Giỏ hàng tư vấn ly cốc Starbucks chính hãng của bạn",
     locale,
+    path: "/cart",
+    // generateSEO's robots override the cart layout's noindex, so it is set here.
+    noIndex: true,
   });
 }
 

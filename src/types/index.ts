@@ -60,6 +60,8 @@ export interface Product {
   slug: string;
   productImages?: ProductImage[]; // New field from backend
   stockQuantity: number;
+  /** Decimal string from the API (e.g. "0.00"); 0 while the shop sells by consultation. */
+  unitPrice?: number | string;
   productUrl?: string;
   isActive: boolean;
   isVip?: boolean; // ✅ NEW FIELD for VIP products

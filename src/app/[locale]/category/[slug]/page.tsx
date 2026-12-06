@@ -75,6 +75,9 @@ export async function generateMetadata({
     description,
     keywords,
     locale,
+    // Categories have no translations (name, description and the listed products are all
+    // Vietnamese), so the en/zh copies canonicalise to the Vietnamese page.
+    contentLocales: ["vi"],
     openGraph: {
       title: `${categoryName} Starbucks | ${siteConfig.name}`,
       description,

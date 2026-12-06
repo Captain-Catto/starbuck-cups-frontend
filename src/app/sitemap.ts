@@ -1,6 +1,7 @@
 import { MetadataRoute } from "next";
 import { getApiUrl } from "@/lib/server-api";
-import { locales, defaultLocale } from "@/i18n/config";
+import { locales, defaultLocale, type Locale } from "@/i18n/config";
+import { getTranslatedLocales } from "@/lib/seo";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://hasron.vn";
@@ -14,10 +15,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     return `${baseUrl}/${locale}${path}`;
   };
 
-  // Helper to generate alternates for a path
-  const getAlternates = (path: string) => {
+  // Helper to generate alternates for a path, between the locales that have their own content
+  const getAlternates = (path: string, contentLocales: readonly Locale[] = locales) => {
+    if (contentLocales.length < 2) return undefined;
     const languages: Record<string, string> = {};
-    for (const locale of locales) {
+    for (const locale of contentLocales) {
       languages[locale] = getLocalizedUrl(path, locale);
     }
     languages["x-default"] = getLocalizedUrl(path, defaultLocale);
@@ -48,43 +50,66 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let productPages: MetadataRoute.Sitemap = [];
   const PAGE_SIZE = 100;
 
-  try {
+  type SitemapProduct = {
+    id: string;
+    slug: string;
+    name?: string;
+    description?: string;
+    createdAt: string;
+    updatedAt?: string;
+  };
+
+  // All products in one locale (the API falls back to Vietnamese text when a translation is missing)
+  const fetchAllProducts = async (locale: Locale): Promise<SitemapProduct[]> => {
     const fetchPage = (page: number) =>
-      fetch(`${apiUrl}/products/public?limit=${PAGE_SIZE}&page=${page}`, {
+      fetch(`${apiUrl}/products/public?limit=${PAGE_SIZE}&page=${page}&locale=${locale}`, {
         next: { revalidate: 3600, tags: ["products"] },
         headers: { "User-Agent": "Sitemap Generator" },
       }).then((r) => r.json());
 
     const firstData = await fetchPage(1);
+    if (!firstData.success || !firstData.data?.items) return [];
+    const totalPages: number = firstData.data.pagination?.total_pages || firstData.data.totalPages || 1;
 
-    if (firstData.success && firstData.data?.items) {
-      const totalPages: number = firstData.data.pagination?.total_pages || firstData.data.totalPages || 1;
+    // Fetch remaining pages in parallel
+    const remainingData =
+      totalPages > 1
+        ? await Promise.all(Array.from({ length: totalPages - 1 }, (_, i) => fetchPage(i + 2)))
+        : [];
 
-      // Fetch remaining pages in parallel
-      const remainingData =
-        totalPages > 1
-          ? await Promise.all(
-              Array.from({ length: totalPages - 1 }, (_, i) =>
-                fetchPage(i + 2)
-              )
-            )
-          : [];
+    return [firstData, ...remainingData].flatMap(
+      (data) => (data.success && Array.isArray(data.data?.items) ? data.data.items : [])
+    );
+  };
 
-      const allProducts = [firstData, ...remainingData].flatMap(
-        (data) => (data.success && Array.isArray(data.data?.items) ? data.data.items : [])
-      );
+  try {
+    const [viProducts, ...otherLocaleProducts] = await Promise.all([
+      fetchAllProducts(defaultLocale),
+      ...locales
+        .filter((l) => l !== defaultLocale)
+        .map((l) => fetchAllProducts(l).catch(() => [] as SitemapProduct[])),
+    ]);
+    const otherLocales = locales.filter((l) => l !== defaultLocale);
+    const byLocale = otherLocales.map(
+      (l, i) => [l, new Map(otherLocaleProducts[i].map((p) => [p.id, p]))] as const
+    );
 
-      productPages = allProducts.flatMap(
-        (product: { slug: string; createdAt: string; updatedAt?: string }) =>
-          locales.map((locale) => ({
-            url: getLocalizedUrl(`/products/${product.slug}`, locale),
-            lastModified: new Date(product.updatedAt || product.createdAt),
-            changeFrequency: "weekly" as const,
-            priority: 0.8,
-            alternates: getAlternates(`/products/${product.slug}`),
-          }))
-      );
-    }
+    // en/zh URLs only for products that are actually translated; the others are the
+    // Vietnamese content under a translated UI and canonicalise to the Vietnamese page.
+    productPages = viProducts.flatMap((product) => {
+      const contentLocales = getTranslatedLocales({
+        vi: product,
+        ...Object.fromEntries(byLocale.map(([l, map]) => [l, map.get(product.id) ?? null])),
+      });
+      const path = `/products/${product.slug}`;
+      return contentLocales.map((locale) => ({
+        url: getLocalizedUrl(path, locale),
+        lastModified: new Date(product.updatedAt || product.createdAt),
+        changeFrequency: "weekly" as const,
+        priority: 0.8,
+        alternates: getAlternates(path, contentLocales),
+      }));
+    });
   } catch {
     // Fallback to empty array if API fails
   }
@@ -113,15 +138,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           cat
         ) => {
           if (!cat.isActive) return pages;
-          for (const locale of locales) {
-            pages.push({
-              url: getLocalizedUrl(`/category/${cat.slug}`, locale),
-              lastModified: new Date(cat.updatedAt || cat.createdAt),
-              changeFrequency: "weekly" as const,
-              priority: 0.85,
-              alternates: getAlternates(`/category/${cat.slug}`),
-            });
-          }
+          // Vietnamese only: categories have no translations, and their en/zh pages
+          // canonicalise to the Vietnamese one.
+          pages.push({
+            url: getLocalizedUrl(`/category/${cat.slug}`, defaultLocale),
+            lastModified: new Date(cat.updatedAt || cat.createdAt),
+            changeFrequency: "weekly" as const,
+            priority: 0.85,
+          });
           return pages;
         },
         []

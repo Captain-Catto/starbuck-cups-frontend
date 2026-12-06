@@ -6,7 +6,7 @@ import { convertDriveUrl } from "@/utils/googleDriveHelper";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { Cart } from "@/components/ui/Cart";
 import ProductClient from "@/components/ProductClient";
-import { generateSEO } from "@/lib/seo";
+import { generateSEO, getTranslatedLocales } from "@/lib/seo";
 import { sanitizeHtml } from "@/lib/sanitize-html";
 import type { Product } from "@/types";
 
@@ -16,12 +16,18 @@ export async function generateMetadata({
   params: Promise<{ slug: string; locale: string }>;
 }): Promise<Metadata> {
   const { slug, locale } = await params;
-  const [t, product] = await Promise.all([
+  // All three versions (cached fetches shared with the other locales' pages) to tell which
+  // locales are really translated; the others canonicalise to the Vietnamese page.
+  const [t, vi, en, zh] = await Promise.all([
     getTranslations({ locale, namespace: "productDetail" }),
-    getProduct(slug, locale),
+    getProduct(slug, "vi"),
+    getProduct(slug, "en"),
+    getProduct(slug, "zh"),
   ]);
 
   const localeKey = locale as "vi" | "en" | "zh";
+  const product = { vi, en, zh }[localeKey] ?? vi;
+  const contentLocales = getTranslatedLocales({ vi, en, zh });
   const translation = product?.translations?.[localeKey];
   const productName = translation?.metaTitle || product?.name ||
     slug.replace(/-/g, " ").replace(/\b\w/g, (l) => l.toUpperCase());
@@ -89,6 +95,7 @@ export async function generateMetadata({
     description,
     keywords,
     locale,
+    contentLocales,
     openGraph: {
       title: `${productName} - ${ogTitleSuffix[locale] ?? ogTitleSuffix.vi}`,
       description,

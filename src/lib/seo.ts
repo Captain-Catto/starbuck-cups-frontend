@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import { PageSEO, Product } from "@/types";
+import { locales, defaultLocale, type Locale } from "@/i18n/config";
 
 export const siteConfig = {
   name: "H's shoucangpu - Collectible Gift Shop",
@@ -11,8 +12,35 @@ export const siteConfig = {
     "starbucks, ly starbucks, ly starbuck, cốc starbucks, cốc starbuck, starbucks cups, starbucks cup, starbuck cups, starbuck cup, cups, tumbler, ly giữ nhiệt, starbucks vietnam, ly starbucks chính hãng, ly starbuck chính hãng, mua ly starbuck, mua ly starbucks, mua cốc starbucks, bình starbucks chính hãng, bình giữ nhiệt starbucks, ly giữ nhiệt starbucks, ly sứ starbucks, ly starbucks giá rẻ, ly starbucks hcm, starbuck vietnam, quà tặng starbucks, ly starbucks chính hãng hcm, cốc starbucks sưu tầm, mua ly starbucks auth, ly starbucks auth, ly starbucks nhập khẩu, ly starbucks limited edition, ly starbucks các nước, tumbler starbucks chính hãng, bình nước starbucks, ly starbucks quà tặng",
 };
 
+/**
+ * Locales whose version of a product really differs from the Vietnamese one. The API falls back
+ * to the Vietnamese name/description when a translation is missing, so an identical name and
+ * description means the en/zh page is only Vietnamese content under a translated UI.
+ */
+export function getTranslatedLocales(
+  versions: Partial<Record<Locale, { name?: string; description?: string } | null>>
+): Locale[] {
+  const vi = versions.vi;
+  return locales.filter((l) => {
+    if (l === defaultLocale) return true;
+    const v = versions[l];
+    return !!vi && !!v && (v.name !== vi.name || v.description !== vi.description);
+  });
+}
+
 export function generateSEO(
-  seo: Partial<PageSEO> & { locale?: string }
+  seo: Partial<PageSEO> & {
+    locale?: string;
+    /** Path of the page without locale prefix (e.g. "/cart"); defaults to openGraph.url. */
+    path?: string;
+    /**
+     * Locales that have their own content for this page (default: all). A page in any other
+     * locale gets the Vietnamese URL as canonical, and hreflang lists only these locales, so
+     * untranslated en/zh copies are not indexed as duplicates.
+     */
+    contentLocales?: readonly Locale[];
+    noIndex?: boolean;
+  }
 ): Metadata {
   const title = seo.title
     ? `${seo.title} | ${siteConfig.name}`
@@ -26,24 +54,34 @@ export function generateSEO(
   };
   const locale = seo.locale || "vi";
   const image = seo.openGraph?.image || siteConfig.image;
-  const pathFromSeo = seo.openGraph?.url || "/";
+  const pathFromSeo = seo.path || seo.openGraph?.url || "/";
   const normalizedPath =
     pathFromSeo.startsWith("http://") || pathFromSeo.startsWith("https://")
       ? new URL(pathFromSeo).pathname
       : pathFromSeo;
   const cleanPath = normalizedPath.startsWith("/") ? normalizedPath : `/${normalizedPath}`;
-  const localePrefix = locale === "vi" ? "" : `/${locale}`;
-  const canonicalPath =
-    cleanPath === "/" ? `${localePrefix || "/"}` : `${localePrefix}${cleanPath}`;
-  const canonicalUrl = seo.canonical || new URL(canonicalPath, siteConfig.url).toString();
   const ogLocale = ogLocaleMap[locale] || "vi_VN";
 
-  const buildLocalizedUrl = (targetLocale: "vi" | "en" | "zh") => {
-    const prefix = targetLocale === "vi" ? "" : `/${targetLocale}`;
+  const buildLocalizedUrl = (targetLocale: Locale) => {
+    const prefix = targetLocale === defaultLocale ? "" : `/${targetLocale}`;
     const localizedPath =
       cleanPath === "/" ? `${prefix || "/"}` : `${prefix}${cleanPath}`;
     return new URL(localizedPath, siteConfig.url).toString();
   };
+
+  const contentLocales = seo.contentLocales ?? locales;
+  const canonicalLocale = (contentLocales as readonly string[]).includes(locale)
+    ? (locale as Locale)
+    : defaultLocale;
+  const canonicalUrl = seo.canonical || buildLocalizedUrl(canonicalLocale);
+  // hreflang only makes sense between real translations; a single version gets none.
+  const languages =
+    contentLocales.length > 1
+      ? {
+          ...Object.fromEntries(contentLocales.map((l) => [l, buildLocalizedUrl(l)])),
+          "x-default": buildLocalizedUrl(defaultLocale),
+        }
+      : undefined;
 
   return {
     title,
@@ -60,12 +98,7 @@ export function generateSEO(
     metadataBase: new URL(siteConfig.url),
     alternates: {
       canonical: canonicalUrl,
-      languages: {
-        vi: buildLocalizedUrl("vi"),
-        en: buildLocalizedUrl("en"),
-        zh: buildLocalizedUrl("zh"),
-        "x-default": buildLocalizedUrl("vi"),
-      },
+      ...(languages && { languages }),
     },
     openGraph: {
       title: seo.openGraph?.title || title,
@@ -98,10 +131,10 @@ export function generateSEO(
       creator: "@hasron_leung",
     },
     robots: {
-      index: true,
+      index: !seo.noIndex,
       follow: true,
       googleBot: {
-        index: true,
+        index: !seo.noIndex,
         follow: true,
         "max-video-preview": -1,
         "max-image-preview": "large",
@@ -131,6 +164,7 @@ export function generateProductStructuredData(product: Product) {
     : "";
 
   const productUrl = `${siteConfig.url}/products/${product.slug}`;
+  const price = Number(product.unitPrice) || 0;
 
   // Use /api/image proxy for structured data — returns direct image (no redirect chain)
   // drive.google.com URLs go through 2 hops (303 → 200) which Google may not follow for rich results
@@ -165,9 +199,12 @@ export function generateProductStructuredData(product: Product) {
     ...(color && { color }),
     datePublished: product.createdAt,
     dateModified: product.updatedAt,
-    offers: {
+    // The shop sells by consultation and every product's unitPrice is 0. An Offer with price 0
+    // tells Google the item costs 0 ₫ (shown as such in results), so the Offer is only emitted
+    // once a real price is set.
+    ...(price > 0 && { offers: {
       "@type": "Offer",
-      price: "0",
+      price: String(price),
       priceCurrency: "VND",
       availability:
         product.stockQuantity > 0
@@ -180,7 +217,7 @@ export function generateProductStructuredData(product: Product) {
         name: siteConfig.name,
         url: siteConfig.url,
       },
-    },
+    } }),
   };
 }
 
