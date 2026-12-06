@@ -266,15 +266,10 @@ export default function ProductsGrid({
             showAddToCart={true}
             showSecondaryImage={true}
             prefetch={false}
-            priority={
-              index < 6 &&
-              currentPage === 1 &&
-              !searchQuery &&
-              !selectedCategory &&
-              !selectedColor &&
-              capacityRange.min <= 0 &&
-              capacityRange.max >= 9999
-            }
+            // Prioritise the first cards while the grid still shows the server-rendered listing
+            // (state starts as initialProducts and is replaced by any client fetch). On category
+            // pages the category is always "selected", so a no-filters check never matched there.
+            priority={index < 6 && products === initialProducts}
             imageSizes="(max-width: 640px) calc((100vw - 3rem)/2), (max-width: 768px) calc((100vw - 4rem)/2), (max-width: 1024px) calc((100vw - 5rem)/3), (max-width: 1280px) calc((100vw - 8rem) * 0.8 / 4), (max-width: 1536px) calc((100vw - 10rem) * 0.8 / 5), calc((100vw - 12rem) * 0.8 / 6)"
           />
         ))}

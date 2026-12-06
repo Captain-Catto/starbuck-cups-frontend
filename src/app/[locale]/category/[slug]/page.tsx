@@ -12,6 +12,11 @@ import type { Category, Color, Capacity, Product } from "@/types";
 
 export const revalidate = 3600;
 export const dynamicParams = true;
+// Same as /products: CategoryPageClient calls useSearchParams(), which in a plain ISR page makes
+// Next skip server rendering of the whole product list (the HTML had no cards; they appeared only
+// after the JS loaded). force-static renders it with empty search params instead; useProducts
+// applies the real URL after hydration.
+export const dynamic = "force-static";
 
 export async function generateStaticParams() {
   try {

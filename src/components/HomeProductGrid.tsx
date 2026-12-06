@@ -42,7 +42,9 @@ const ProductRow = memo(function ProductRow({
             product={product}
             onAddToCart={handleAddToCart}
             showAddToCart={true}
-            priority={rowIndex === 0}
+            // No priority: the hero banner above is the page's main image. Marking this row
+            // high-priority too (4 preloads) only made it compete with the hero for bandwidth.
+            priority={false}
             imageSizes={imageSizes}
           />
         );

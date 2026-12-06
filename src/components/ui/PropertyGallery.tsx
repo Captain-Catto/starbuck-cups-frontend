@@ -168,6 +168,7 @@ function MainImageButton({
           imgVisible ? "opacity-100" : "opacity-0"
         }`}
         priority
+        fetchPriority="high"
         style={{ objectFit: "contain" }}
         onError={(e) => {
           const target = e.currentTarget;

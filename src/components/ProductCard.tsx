@@ -1,6 +1,6 @@
 "use client";
 
-import React, { memo, useSyncExternalStore } from "react";
+import React, { memo, useState } from "react";
 import { Link } from "@/i18n/routing";
 import { ShoppingCart, Pin } from "lucide-react";
 import { Product } from "@/types";
@@ -10,22 +10,6 @@ import { ConditionalVipBadge } from "@/components/ui/VipBadge";
 import { ConditionalFeaturedBadge } from "@/components/ui/FeaturedBadge";
 import OptimizedImage from "@/components/OptimizedImage";
 import { useTranslations } from "next-intl";
-
-const subscribeToTouchDevice = () => () => {};
-
-const getTouchDeviceSnapshot = () =>
-  typeof window !== "undefined" &&
-  ("ontouchstart" in window || navigator.maxTouchPoints > 0);
-
-const getServerTouchDeviceSnapshot = () => false;
-
-function useIsTouchDevice() {
-  return useSyncExternalStore(
-    subscribeToTouchDevice,
-    getTouchDeviceSnapshot,
-    getServerTouchDeviceSnapshot
-  );
-}
 
 interface ProductCardProps {
   product: Product;
@@ -59,8 +43,10 @@ const ProductCard: React.FC<ProductCardProps> = memo(({
   prefetch,
 }) => {
   const tProduct = useTranslations("productDetail");
-  const isTouch = useIsTouchDevice();
-
+  // The hover (second) image is mounted on the first mouse hover only. Rendering it up front
+  // made every visitor download it, phones included: the server cannot tell a touch device, so
+  // the <img> was in the HTML and started loading before hydration could remove it.
+  const [mouseHovered, setMouseHovered] = useState(false);
 
   return (
     <Link
@@ -74,6 +60,9 @@ const ProductCard: React.FC<ProductCardProps> = memo(({
           ? { animationDelay: `${animationDelay}s` }
           : {}
       }
+      onPointerEnter={(e) => {
+        if (e.pointerType === "mouse" && !mouseHovered) setMouseHovered(true);
+      }}
       onClick={() => {
         // Track product click
         trackProductClick({
@@ -115,7 +104,7 @@ const ProductCard: React.FC<ProductCardProps> = memo(({
             <ProductVisual
               product={product}
               showSecondaryImage={showSecondaryImage}
-              isTouch={isTouch}
+              mouseHovered={mouseHovered}
               priority={priority}
               imageSizes={imageSizes}
             />
@@ -124,7 +113,7 @@ const ProductCard: React.FC<ProductCardProps> = memo(({
               <ProductVisual
                 product={product}
                 showSecondaryImage={showSecondaryImage}
-                isTouch={isTouch}
+                mouseHovered={mouseHovered}
                 priority={priority}
                 imageSizes={imageSizes}
               />
@@ -249,7 +238,7 @@ HighlightedName.displayName = "HighlightedName";
 interface ProductVisualProps {
   product: Product;
   showSecondaryImage: boolean;
-  isTouch: boolean;
+  mouseHovered: boolean;
   priority: boolean;
   imageSizes: string;
 }
@@ -257,13 +246,17 @@ interface ProductVisualProps {
 const ProductVisual: React.FC<ProductVisualProps> = memo(({
   product,
   showSecondaryImage,
-  isTouch,
+  mouseHovered,
   priority,
   imageSizes,
 }) => {
   const firstImage = getFirstProductImage(product.productImages);
   const secondImage = getSecondProductImage(product.productImages);
-  const shouldRenderSecondary = showSecondaryImage && !isTouch && !!secondImage;
+  const shouldRenderSecondary = showSecondaryImage && mouseHovered && !!secondImage;
+  // Keep the first image visible until the second has loaded, so the first hover never fades
+  // to an empty frame.
+  const [secondaryReady, setSecondaryReady] = useState(false);
+  const swapOnHover = shouldRenderSecondary && secondaryReady;
   
   if (firstImage) {
     return (
@@ -274,9 +267,7 @@ const ProductVisual: React.FC<ProductVisualProps> = memo(({
           fill
           width={456}
           className={`object-contain transition-opacity duration-300 ${
-            shouldRenderSecondary
-              ? "opacity-100 group-hover:opacity-0"
-              : "opacity-100"
+            swapOnHover ? "opacity-100 group-hover:opacity-0" : "opacity-100"
           }`}
           priority={priority}
           loading={priority ? "eager" : "lazy"}
@@ -291,9 +282,11 @@ const ProductVisual: React.FC<ProductVisualProps> = memo(({
             alt={`${product.name} alternate`}
             fill
             width={456}
-            className="object-contain opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-            loading="lazy"
-            fetchPriority="low"
+            className={`object-contain opacity-0 transition-opacity duration-300 ${
+              swapOnHover ? "group-hover:opacity-100" : ""
+            }`}
+            loading="eager"
+            onLoad={() => setSecondaryReady(true)}
             sizes={imageSizes}
             quality={50}
             style={{ objectFit: "contain" }}

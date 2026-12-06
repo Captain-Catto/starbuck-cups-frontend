@@ -136,7 +136,7 @@ function getFilterStateFromSearchParams(
     },
     showFilters: false,
     sortBy: searchParams.get("sort") || "featured",
-    currentPage: parseInt(searchParams.get("page") || "1"),
+    currentPage: Math.max(1, parseInt(searchParams.get("page") || "1") || 1),
   };
 }
 
@@ -211,11 +211,12 @@ export function useProducts(options: UseProductsOptions = {}): UseProductsReturn
   const router = useRouter();
   const pathname = usePathname();
 
-  const [filterState, filterDispatch] = useReducer(
-    productFilterReducer,
-    searchParams,
-    getFilterStateFromSearchParams
-  );
+  // Start from the default filters, not the URL. The products and category pages are ISR, and
+  // Next renders a background regeneration with the query string of whichever request triggered
+  // it (e.g. a client navigation to "?page=2"), then serves that HTML to everyone: page 1 data
+  // with page-2 state, no pagination and no image priority. The server data is always the
+  // default listing anyway; the URL is applied right after hydration (sync effect below).
+  const [filterState, filterDispatch] = useReducer(productFilterReducer, DEFAULT_FILTER_STATE);
   const {
     searchQuery,
     debouncedSearchQuery,
