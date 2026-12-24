@@ -4,8 +4,10 @@ import { getAdminForwardHeaders, handleAdminBackendResponse } from "@/lib/admin-
 
 function validateNewsBody(body: unknown): string | null {
   if (!body || typeof body !== "object" || Array.isArray(body)) return "Dữ liệu không hợp lệ";
-  const b = body as Record<string, unknown>;
-  if (!b.title || typeof b.title !== "string" || !b.title.trim()) return "Tiêu đề bài viết là bắt buộc";
+  // The form sends { thumbnail, status, translations: { vi: { title, … }, en, zh } }; the Vietnamese title is required
+  const b = body as { translations?: { vi?: { title?: unknown } } };
+  const title = b.translations?.vi?.title;
+  if (typeof title !== "string" || !title.trim()) return "Tiêu đề tiếng Việt là bắt buộc";
   return null;
 }
 

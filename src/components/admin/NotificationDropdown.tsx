@@ -9,6 +9,7 @@ import {
 } from "@/store/slices/notificationSlice";
 import { clientApi } from "@/lib/client-api";
 import {
+  isBirthdayData,
   isConsultationData,
   isOrderData,
 } from "@/types/notification.types";
@@ -148,6 +149,8 @@ export function NotificationDropdown({
       router.push("/admin/consultations");
     } else if (notification.type === "order") {
       router.push("/admin/orders");
+    } else if (notification.type === "birthday" && isBirthdayData(notification.data)) {
+      router.push(`/admin/customers/${notification.data.customerId}`);
     }
     onClose();
   }, [dispatch, router, onClose]);

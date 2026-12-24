@@ -5,7 +5,8 @@
 export function timeAgo(date: string | Date): string {
   const now = new Date();
   const past = new Date(date);
-  const diffMs = now.getTime() - past.getTime();
+  // Purchases entered by hand are dated noon of their day, which can still be ahead of now
+  const diffMs = Math.max(0, now.getTime() - past.getTime());
   const diffSeconds = Math.floor(diffMs / 1000);
   const diffMinutes = Math.floor(diffSeconds / 60);
   const diffHours = Math.floor(diffMinutes / 60);
@@ -14,7 +15,7 @@ export function timeAgo(date: string | Date): string {
   const diffYears = Math.floor(diffDays / 365);
 
   if (diffSeconds < 60) {
-    return `${diffSeconds} giây trước`;
+    return diffSeconds < 5 ? "Vừa xong" : `${diffSeconds} giây trước`;
   } else if (diffMinutes < 60) {
     return `${diffMinutes} phút trước`;
   } else if (diffHours < 24) {

@@ -11,6 +11,15 @@ export interface PromotionalBanner {
   highlightColor: string | null;
   description: string;
   buttonText: string;
+  /** English / Chinese copies; empty shows the Vietnamese text */
+  titleEn?: string | null;
+  titleZh?: string | null;
+  highlightTextEn?: string | null;
+  highlightTextZh?: string | null;
+  descriptionEn?: string | null;
+  descriptionZh?: string | null;
+  buttonTextEn?: string | null;
+  buttonTextZh?: string | null;
   buttonLink: string;
   isActive: boolean;
   priority: number;
@@ -30,6 +39,14 @@ export interface CreatePromotionalBannerData {
   highlightColor?: string | null;
   description: string;
   buttonText: string;
+  titleEn?: string | null;
+  titleZh?: string | null;
+  highlightTextEn?: string | null;
+  highlightTextZh?: string | null;
+  descriptionEn?: string | null;
+  descriptionZh?: string | null;
+  buttonTextEn?: string | null;
+  buttonTextZh?: string | null;
   buttonLink: string;
   priority?: number;
   validFrom?: string | null;
@@ -42,6 +59,14 @@ export interface UpdatePromotionalBannerData {
   highlightColor?: string | null;
   description?: string;
   buttonText?: string;
+  titleEn?: string | null;
+  titleZh?: string | null;
+  highlightTextEn?: string | null;
+  highlightTextZh?: string | null;
+  descriptionEn?: string | null;
+  descriptionZh?: string | null;
+  buttonTextEn?: string | null;
+  buttonTextZh?: string | null;
   buttonLink?: string;
   isActive?: boolean;
   priority?: number;

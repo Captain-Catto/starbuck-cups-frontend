@@ -1,4 +1,4 @@
-﻿import { memo, useMemo } from "react";
+﻿import { memo, useMemo, useState } from "react";
 import {
   Edit,
   Trash2,
@@ -9,6 +9,7 @@ import {
   Loader2,
   Pin,
   PinOff,
+  Flame,
 } from "lucide-react";
 import type { Product } from "@/types";
 import { ProductStatusBadge } from "@/components/admin/products/ProductStatusBadge";
@@ -18,6 +19,43 @@ import { ConditionalFeaturedBadge } from "@/components/ui/FeaturedBadge";
 import OptimizedImage from "@/components/OptimizedImage";
 import { useRole } from "@/hooks/useRole";
 import { PERMISSIONS } from "@/lib/permissions";
+import { ProductHotModal, formatHot, hotColor } from "@/components/admin/products/ProductHotModal";
+
+/**
+ * Độ hot cell: the latest score; a click opens the window with the chart, a form to rate it for a day and
+ * the history. Keeps the score it gets back so the row updates without reloading the list.
+ */
+function HotButton({ product, compact = false }: { product: ProductListItem; compact?: boolean }) {
+  const { can } = useRole();
+  const [open, setOpen] = useState(false);
+  const [override, setOverride] = useState<number | null>(null);
+  const level = override ?? Number(product.hotLevel ?? 0);
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        title="Độ hot: bấm để chấm điểm và xem lịch sử"
+        aria-label={`Độ hot ${formatHot(level)}, bấm để xem lịch sử`}
+        className={`inline-flex cursor-pointer items-center gap-1 rounded-md border border-gray-600 font-semibold tabular-nums hover:border-red-400 hover:bg-gray-700 ${
+          compact ? "px-1.5 py-0.5 text-xs" : "px-2 py-1 text-sm"
+        } ${hotColor(level)}`}
+      >
+        <Flame className={compact ? "size-3" : "size-4"} aria-hidden />
+        {formatHot(level)}
+      </button>
+      {open && (
+        <ProductHotModal
+          productId={product.id}
+          productName={product.name}
+          canManage={can(PERMISSIONS.PRODUCTS_MANAGE)}
+          onClose={() => setOpen(false)}
+          onLevelChange={setOverride}
+        />
+      )}
+    </>
+  );
+}
 
 interface ProductCategory {
   category: {
@@ -75,11 +113,11 @@ const LoadingSkeleton = memo(function LoadingSkeleton() {
     <>
       {Array.from({ length: SKELETON_ROWS }).map((_, i) => (
         <tr key={i} className="animate-pulse">
-          <td colSpan={7} className="h-16 border-b border-gray-700" aria-hidden="true" />
+          <td colSpan={8} className="h-16 border-b border-gray-700" aria-hidden="true" />
         </tr>
       ))}
       <tr>
-        <td colSpan={7} className="sr-only" role="status">
+        <td colSpan={8} className="sr-only" role="status">
           Đang tải sản phẩm…
         </td>
       </tr>
@@ -243,6 +281,9 @@ const ProductRow = memo(
             </span>
           </div>
         </td>
+        <td className="px-4 py-4">
+          <HotButton product={product} />
+        </td>
         <td className="px-6 py-4 w-36">
           <ProductStatusBadge {...status} />
         </td>
@@ -311,7 +352,7 @@ const ProductRow = memo(
 
 interface ProductCardProps extends ProductRowProps {}
 
-/** Phone layout: one compact card per product instead of a 7-column table row. */
+/** Phone layout: one compact card per product instead of an 8-column table row. */
 const ProductCard = memo(function ProductCard({
   product,
   status,
@@ -416,6 +457,7 @@ const ProductCard = memo(function ProductCard({
           >
             Tồn: {product.stock}
           </span>
+          <HotButton product={product} compact />
         </div>
         <div className={`flex items-center ${canManage ? "" : "hidden"}`}>
           <button
@@ -576,6 +618,9 @@ export function ProductsTable({
               <th className="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">
                 Tồn kho
               </th>
+              <th className="px-4 py-3 text-left text-xs font-medium text-white uppercase tracking-wider" title="Độ hot do admin chấm, bấm vào ô để xem lịch sử">
+                Hot
+              </th>
               <th className="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider w-36">
                 Trạng thái
               </th>
@@ -589,7 +634,7 @@ export function ProductsTable({
               <LoadingSkeleton />
             ) : products.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-6 py-12 text-center">
+                <td colSpan={8} className="px-6 py-12 text-center">
                   <Package className="size-12 text-white mx-auto mb-4" />
                   <p className="text-gray-300">Không có sản phẩm nào</p>
                 </td>

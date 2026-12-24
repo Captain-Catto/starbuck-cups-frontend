@@ -1,9 +1,12 @@
 import { X } from "lucide-react";
+import { TranslatedNameFields } from "@/components/admin/TranslatedNameFields";
 import type { Capacity } from "@/types";
 import { exitWithGhost } from "@/lib/motion";
 
 interface CapacityFormData {
   name: string;
+  nameEn: string;
+  nameZh: string;
   volumeMl: number;
   isActive: boolean;
 }
@@ -76,6 +79,8 @@ export function CapacityFormModal({
                 </p>
               )}
             </div>
+
+            <TranslatedNameFields value={formData} onChange={onFormDataChange} idPrefix="capacity" />
 
             {/* Volume */}
             <div>

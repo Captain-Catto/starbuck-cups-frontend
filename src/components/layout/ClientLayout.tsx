@@ -7,6 +7,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { Toaster, toast } from "sonner";
 import { useAppSelector, useAppDispatch } from "@/store/hooks";
 import { clearLastAction } from "@/store/slices/cartSlice";
+import { useLocalizedCart } from "@/hooks/useLocalizedCart";
 import { SettingsSocketProvider } from "@/components/providers/SettingsSocketProvider";
 import Header from "@/components/layout/Header";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
@@ -48,6 +49,8 @@ interface ClientLayoutProps {
 
 export function ClientLayout({ children, footer }: ClientLayoutProps) {
   const dispatch = useAppDispatch();
+  // Cart products follow the language being viewed (they were saved in the language they were added in)
+  useLocalizedCart();
   const t = useTranslations("cartNotification");
   const tError = useTranslations("error");
   const [isRuntimeReady, setIsRuntimeReady] = useState(false);

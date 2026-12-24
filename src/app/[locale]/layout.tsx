@@ -49,6 +49,9 @@ export async function generateMetadata({
         type: "website",
       },
     }),
+    // generateSEO appends the site name to a title, so passing the site name itself gave pages
+    // without their own title (404) "H's shoucangpu … | H's shoucangpu …".
+    title: t("siteTitle"),
     twitter: {
       card: "summary_large_image",
       title: t("twitterTitle"),
@@ -118,7 +121,24 @@ export default async function LocaleLayout({
       height: "530",
     },
     image: `${siteConfig.url}/logo.png`,
-    telephone: "0896686008",
+    telephone: siteConfig.telephone,
+    email: siteConfig.email,
+    address: siteConfig.address,
+    // The contacts page lists working hours as "Hỗ trợ 24/7".
+    openingHoursSpecification: {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday",
+      ],
+      opens: "00:00",
+      closes: "23:59",
+    },
     sameAs: [
       "https://www.facebook.com/profile.php?id=61560973846348",
       "https://www.instagram.com/hasron_leung",
@@ -129,7 +149,8 @@ export default async function LocaleLayout({
     areaServed: { "@type": "Country", name: "Vietnam" },
     contactPoint: {
       "@type": "ContactPoint",
-      telephone: "0896686008",
+      telephone: siteConfig.telephone,
+      email: siteConfig.email,
       contactType: "Customer Service",
       availableLanguage: ["Vietnamese", "English", "Chinese"],
     },

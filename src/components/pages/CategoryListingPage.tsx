@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import CategoryPageClient from "@/components/pages/CategoryPageClient";
 import ProductsPageSkeleton from "@/components/ui/ProductsPageSkeleton";
-import { generateSEO, siteConfig } from "@/lib/seo";
+import { categoryTitleName, generateSEO, siteConfig } from "@/lib/seo";
 import {
   getCategory,
   getListingProducts,
@@ -31,7 +31,7 @@ export async function getCategoryListingMetadata(
   const [t, tSeo, category] = await Promise.all([
     getTranslations({ locale, namespace: "categoryPage" }),
     getTranslations({ locale, namespace: "seo" }),
-    getCategory(slug),
+    getCategory(slug, locale),
   ]);
   const categoryName =
     category?.name || slug.replace(/-/g, " ").replace(/\b\w/g, (l) => l.toUpperCase());
@@ -54,16 +54,19 @@ export async function getCategoryListingMetadata(
     .filter(Boolean)
     .join(", ");
 
+  const titleName = categoryTitleName(categoryName, locale);
+
   return generateSEO({
-    title: `${categoryName}${pageSuffix}`,
+    title: `${titleName}${pageSuffix}`,
     description,
     keywords,
     locale,
+    shortTitle: true,
     // Categories have no translations (name, description and the listed products are all
     // Vietnamese), so the en/zh copies canonicalise to the Vietnamese page.
     contentLocales: ["vi"],
     openGraph: {
-      title: `${categoryName} Starbucks${pageSuffix} | ${siteConfig.name}`,
+      title: `${titleName}${pageSuffix} | ${siteConfig.name}`,
       description,
       image: `${siteConfig.url}/images/placeholder.webp`,
       url: listingPagePath(`/category/${slug}`, page),
@@ -92,12 +95,12 @@ export default async function CategoryListingPage({
     colors,
     capacities,
   ] = await Promise.all([
-    getCategory(slug),
+    getCategory(slug, locale),
     getListingProducts({ locale, category: slug, page }),
     getTranslations({ locale, namespace: "seo" }),
-    getFilterCategories(),
-    getFilterColors(),
-    getFilterCapacities(),
+    getFilterCategories(locale),
+    getFilterColors(locale),
+    getFilterCapacities(locale),
   ]);
 
   if (!category) notFound();

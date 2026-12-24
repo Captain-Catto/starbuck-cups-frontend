@@ -3,12 +3,19 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import { ImageModal } from "./ImageModal";
 import { VipBadge } from "./VipBadge";
 import OptimizedImage from "@/components/OptimizedImage";
+import { TikTokIcon } from "./TikTokIcon";
 import { useTranslations } from "next-intl";
 
 interface PropertyGalleryProps {
   images: string[];
   title: string;
   isVip?: boolean;
+  /** TikTok video shown as the last slide; the player loads only when that slide is opened. */
+  tiktokVideoId?: string | null;
+  /** Bumped by the page's video button to jump to the video slide. */
+  videoRequest?: number;
+  /** Called each time the video slide opens (for play counts). */
+  onVideoShown?: () => void;
 }
 
 type ImageViewerTranslations = ReturnType<typeof useTranslations>;
@@ -116,6 +123,7 @@ function GalleryNavButtons({
 
 function MainImageButton({
   images,
+  total,
   title,
   isVip,
   currentImage,
@@ -130,6 +138,7 @@ function MainImageButton({
   t,
 }: {
   images: string[];
+  total: number;
   title: string;
   isVip: boolean;
   currentImage: number;
@@ -183,7 +192,7 @@ function MainImageButton({
       )}
 
       <div className="absolute bottom-4 right-4 bg-zinc-800 bg-opacity-80 backdrop-blur-md text-white px-4 py-2 rounded-full text-sm font-medium shadow-lg">
-        {currentImage + 1} / {images.length}
+        {currentImage + 1} / {total}
       </div>
 
       <ZoomHint t={t} />
@@ -191,15 +200,92 @@ function MainImageButton({
   );
 }
 
+function parseMessage(data: unknown): { type?: string } | null {
+  if (typeof data !== "string") return (data as { type?: string } | null) ?? null;
+  try {
+    return JSON.parse(data);
+  } catch {
+    return null;
+  }
+}
+
+function VideoSlide({
+  videoId,
+  title,
+  onShown,
+  t,
+}: {
+  videoId: string;
+  title: string;
+  onShown?: () => void;
+  t: ImageViewerTranslations;
+}) {
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+
+  // The slide mounts each time the video is opened: count it as a play.
+  const onShownRef = useRef(onShown);
+  useEffect(() => {
+    onShownRef.current = onShown;
+  });
+  useEffect(() => {
+    onShownRef.current?.();
+  }, []);
+
+  // Play with sound. TikTok's player starts muted; once it reports ready, ask it to unmute and
+  // play (its postMessage API). The tap that opened the video lets the page pass autoplay with
+  // sound to the iframe (allow="autoplay"); a browser that still refuses (some iPhones) keeps it
+  // muted, with TikTok's own sound button.
+  useEffect(() => {
+    const send = (type: string) =>
+      iframeRef.current?.contentWindow?.postMessage({ type, "x-tiktok-player": true }, "*");
+    const onMessage = (event: MessageEvent) => {
+      if (event.source !== iframeRef.current?.contentWindow) return;
+      if (parseMessage(event.data)?.type === "onPlayerReady") {
+        send("unMute");
+        send("play");
+      }
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
+
+  return (
+    <div className="relative flex h-[350px] md:h-[500px] lg:h-[600px] w-full items-center justify-center bg-black">
+      {/* A 9:16 box as tall as the slide; the iframe fills it. Sizing the iframe itself with
+          aspect-ratio left it at a fraction of the slide in some browsers. */}
+      <div className="relative h-full aspect-[9/16] max-w-full">
+        <iframe
+          ref={iframeRef}
+          src={`https://www.tiktok.com/player/v1/${videoId}?autoplay=1&rel=0&music_info=0&description=0`}
+          title={t("videoTitle", { title })}
+          allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+          className="absolute inset-0 h-full w-full border-0"
+        />
+      </div>
+      <a
+        href={`https://www.tiktok.com/@/video/${videoId}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-zinc-800/80 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-md hover:bg-zinc-700"
+      >
+        <TikTokIcon className="size-3.5" />
+        {t("openOnTikTok")}
+      </a>
+    </div>
+  );
+}
+
 function ThumbnailGallery({
   images,
   currentImage,
+  hasVideo,
   onThumbnailClick,
   onOpenModal,
   t,
 }: {
   images: string[];
   currentImage: number;
+  hasVideo: boolean;
   onThumbnailClick: (index: number, event: React.MouseEvent) => void;
   onOpenModal: () => void;
   t: ImageViewerTranslations;
@@ -235,6 +321,35 @@ function ThumbnailGallery({
               />
             </button>
           ))}
+          {hasVideo && (
+            <button
+              type="button"
+              onClick={(e) => onThumbnailClick(images.length, e)}
+              aria-label={t("videoThumb")}
+              className={`relative h-16 w-20 md:h-20 md:w-28 flex-shrink-0 rounded-lg overflow-hidden border-2 bg-black transition-all duration-200 focus:outline-none cursor-pointer ${
+                currentImage === images.length
+                  ? "border-[#FE2C55] scale-[1.04] shadow-lg shadow-black/50"
+                  : "border-zinc-700 hover:border-[#25F4EE] hover:scale-[1.02]"
+              }`}
+              style={{ minWidth: "5rem" }}
+            >
+              {images[0] && (
+                <OptimizedImage
+                  src={images[0]}
+                  alt=""
+                  fill
+                  width={128}
+                  sizes="112px"
+                  className="object-contain opacity-40"
+                  style={{ objectFit: "contain" }}
+                />
+              )}
+              <span className="absolute inset-0 flex flex-col items-center justify-center gap-0.5 text-white">
+                <TikTokIcon className="size-6" />
+                <span className="text-[10px] font-semibold">{t("videoThumb")}</span>
+              </span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -257,9 +372,31 @@ export function PropertyGallery({
   images,
   title,
   isVip = false,
+  tiktokVideoId = null,
+  videoRequest = 0,
+  onVideoShown,
 }: PropertyGalleryProps) {
   const t = useTranslations("imageViewer");
   const [currentImage, setCurrentImage] = useState(0);
+  const hasVideo = !!tiktokVideoId;
+  // Slides are the images, then the video (if any) as the last slide.
+  const slideCount = images.length + (hasVideo ? 1 : 0);
+  const videoIndex = images.length;
+  const galleryRef = useRef<HTMLDivElement>(null);
+
+  // The page's video button bumps videoRequest: switch to the video (state adjusted during
+  // render when the prop changes) and bring the gallery into view, since on phones it sits
+  // above the button, out of sight.
+  const [seenVideoRequest, setSeenVideoRequest] = useState(videoRequest);
+  if (videoRequest !== seenVideoRequest) {
+    setSeenVideoRequest(videoRequest);
+    if (hasVideo) setCurrentImage(videoIndex);
+  }
+  useEffect(() => {
+    if (!videoRequest || !hasVideo) return;
+    galleryRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [videoRequest, hasVideo]);
+
   const [imgVisible, setImgVisible] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -276,12 +413,12 @@ export function PropertyGallery({
   }, []);
 
   const nextImage = useCallback(() => {
-    switchToImage((prev) => (prev < images.length - 1 ? prev + 1 : 0));
-  }, [images.length, switchToImage]);
+    switchToImage((prev) => (prev < slideCount - 1 ? prev + 1 : 0));
+  }, [slideCount, switchToImage]);
 
   const prevImage = useCallback(() => {
-    switchToImage((prev) => (prev > 0 ? prev - 1 : images.length - 1));
-  }, [images.length, switchToImage]);
+    switchToImage((prev) => (prev > 0 ? prev - 1 : slideCount - 1));
+  }, [slideCount, switchToImage]);
 
   const SWIPE_THRESHOLD = 50;
 
@@ -348,18 +485,18 @@ export function PropertyGallery({
 
       if (e.key === "ArrowLeft") {
         e.preventDefault();
-        setCurrentImage((prev) => (prev > 0 ? prev - 1 : images.length - 1));
+        setCurrentImage((prev) => (prev > 0 ? prev - 1 : slideCount - 1));
       } else if (e.key === "ArrowRight") {
         e.preventDefault();
-        setCurrentImage((prev) => (prev < images.length - 1 ? prev + 1 : 0));
+        setCurrentImage((prev) => (prev < slideCount - 1 ? prev + 1 : 0));
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [images.length, isModalOpen]);
+  }, [slideCount, isModalOpen]);
 
-  if (!images || images.length === 0) {
+  if (slideCount === 0) {
     return <EmptyGallery t={t} />;
   }
 
@@ -380,10 +517,14 @@ export function PropertyGallery({
 
   return (
     <>
-      <div className="bg-zinc-900 border border-zinc-800 rounded-lg overflow-hidden">
+      <div ref={galleryRef} className="bg-zinc-900 border border-zinc-800 rounded-lg overflow-hidden scroll-mt-20">
         <div className="relative group">
+          {hasVideo && currentImage === videoIndex ? (
+            <VideoSlide videoId={tiktokVideoId!} title={title} onShown={onVideoShown} t={t} />
+          ) : (
           <MainImageButton
             images={images}
+            total={slideCount}
             title={title}
             isVip={isVip}
             currentImage={currentImage}
@@ -397,9 +538,10 @@ export function PropertyGallery({
             onMouseUp={handleMouseUp}
             t={t}
           />
+          )}
 
           <GalleryNavButtons
-            show={images.length > 1}
+            show={slideCount > 1}
             onPrevious={prevImage}
             onNext={nextImage}
             t={t}
@@ -408,6 +550,7 @@ export function PropertyGallery({
           <ThumbnailGallery
             images={images}
             currentImage={currentImage}
+            hasVideo={hasVideo}
             onThumbnailClick={handleThumbnailClick}
             onOpenModal={openModal}
             t={t}
@@ -418,7 +561,7 @@ export function PropertyGallery({
       {/* Fullscreen Modal */}
       <ImageModal
         images={images}
-        currentIndex={currentImage}
+        currentIndex={Math.min(currentImage, Math.max(images.length - 1, 0))}
         isOpen={isModalOpen}
         onClose={closeModal}
         title={title}

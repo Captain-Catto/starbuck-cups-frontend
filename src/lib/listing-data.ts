@@ -74,6 +74,15 @@ export async function getListingProducts({
   }
 }
 
+/**
+ * `?locale=en|zh` makes the backend send colour/category/capacity names (and category descriptions) in that
+ * language; Vietnamese needs nothing. Part of the URL, so each language is cached separately.
+ */
+function withLocale(path: string, locale?: string) {
+  if (!locale || locale === "vi") return path;
+  return `${path}${path.includes("?") ? "&" : "?"}locale=${encodeURIComponent(locale)}`;
+}
+
 async function getList<T>(path: string, tags?: string[]): Promise<T[]> {
   try {
     const response = await fetch(getApiUrl(path), {
@@ -88,9 +97,9 @@ async function getList<T>(path: string, tags?: string[]): Promise<T[]> {
 }
 
 /** One category by slug, or null when it does not exist. */
-export async function getCategory(slug: string): Promise<Category | null> {
+export async function getCategory(slug: string, locale?: string): Promise<Category | null> {
   try {
-    const response = await fetch(getApiUrl(`categories/public/${slug}`), {
+    const response = await fetch(getApiUrl(withLocale(`categories/public/${slug}`, locale)), {
       next: { revalidate: 3600, tags: ["categories"] },
     });
     if (!response.ok) return null;
@@ -102,11 +111,11 @@ export async function getCategory(slug: string): Promise<Category | null> {
 }
 
 /** Categories for the filter sidebar and the footer. Falls back to [] on error. */
-export const getFilterCategories = () => getList<Category>("categories/public", ["categories"]);
+export const getFilterCategories = (locale?: string) => getList<Category>(withLocale("categories/public", locale), ["categories"]);
 /** Colors for the filter sidebar. Falls back to [] on error. */
-export const getFilterColors = () => getList<Color>("colors/public?limit=-1");
+export const getFilterColors = (locale?: string) => getList<Color>(withLocale("colors/public?limit=-1", locale));
 /** Capacities for the filter sidebar. Falls back to [] on error. */
-export const getFilterCapacities = () => getList<Capacity>("capacities/public?limit=-1");
+export const getFilterCapacities = (locale?: string) => getList<Capacity>(withLocale("capacities/public?limit=-1", locale));
 
 /**
  * Page number from a /page/[n] route segment. Only canonical integers >= 2 are accepted

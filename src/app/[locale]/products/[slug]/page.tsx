@@ -6,9 +6,15 @@ import { convertDriveUrl } from "@/utils/googleDriveHelper";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { Cart } from "@/components/ui/Cart";
 import ProductClient from "@/components/ProductClient";
-import { generateSEO, getTranslatedLocales } from "@/lib/seo";
+import {
+  generateSEO,
+  getTranslatedLocales,
+  productTitleName,
+  searchFriendlyName,
+} from "@/lib/seo";
 import { sanitizeHtml } from "@/lib/sanitize-html";
 import { getRelatedProducts } from "@/lib/listing-data";
+import { getTikTokVideoId } from "@/lib/tiktok";
 import type { Product } from "@/types";
 
 export async function generateMetadata({
@@ -32,6 +38,10 @@ export async function generateMetadata({
   const translation = product?.translations?.[localeKey];
   const productName = translation?.metaTitle || product?.name ||
     slug.replace(/-/g, " ").replace(/\b\w/g, (l) => l.toUpperCase());
+  // Names use the shop's shorthand ("SB x Stanley") and emoji; search titles spell out
+  // "Starbucks" and add it when the name has none. A metaTitle set in the admin is used as is.
+  const searchName = translation?.metaTitle || searchFriendlyName(productName);
+  const titleName = translation?.metaTitle || productTitleName(productName);
 
   const categories =
     product?.productCategories
@@ -47,7 +57,7 @@ export async function generateMetadata({
   if (translation?.metaDescription) {
     description = translation.metaDescription.slice(0, 160);
   } else if (product) {
-    const parts = [product.name];
+    const parts = [searchFriendlyName(product.name)];
     if (categories) parts.push(categories);
     if (colors) parts.push(colors);
     const suffix =
@@ -92,7 +102,7 @@ export async function generateMetadata({
   };
 
   return generateSEO({
-    title: productName,
+    title: titleName,
     description,
     keywords,
     locale,
@@ -101,7 +111,7 @@ export async function generateMetadata({
     // titles to ~80 chars and Google cut them off.
     shortTitle: true,
     openGraph: {
-      title: `${productName} - ${ogTitleSuffix[locale] ?? ogTitleSuffix.vi}`,
+      title: `${searchName} - ${ogTitleSuffix[locale] ?? ogTitleSuffix.vi}`,
       description,
       image: ogImageUrl,
       url: `/products/${slug}`,
@@ -165,7 +175,10 @@ export default async function ProductDetailPage({
 
   if (!product) notFound();
 
-  const relatedProducts = await getRelatedProducts(product, locale);
+  const [relatedProducts, tiktokVideoId] = await Promise.all([
+    getRelatedProducts(product, locale),
+    getTikTokVideoId(product.productUrl),
+  ]);
 
   const firstImageUrl = product.productImages?.reduce(
     (firstImage, image) => (image.order < firstImage.order ? image : firstImage),
@@ -203,6 +216,7 @@ export default async function ProductDetailPage({
           product={product}
           relatedTitle={tProduct("youMayLike")}
           relatedProducts={relatedProducts}
+          tiktokVideoId={tiktokVideoId}
         />
       </div>
 

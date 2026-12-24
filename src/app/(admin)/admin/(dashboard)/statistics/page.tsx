@@ -9,6 +9,7 @@ import { useStatistics } from "@/hooks/useStatistics";
 import {
   useTopClickedProducts,
   useTopConversionProducts,
+  useTopVideoProducts,
 } from "@/hooks/admin/useProductAnalytics";
 
 const OverviewCards = dynamic(
@@ -81,6 +82,13 @@ const TopClickedProducts = dynamic(
     })),
   { loading: () => <div className="bg-gray-800 rounded-lg h-64 animate-pulse border border-gray-700" /> }
 );
+const TopVideoProducts = dynamic(
+  () =>
+    import("@/components/admin/analytics/TopVideoProducts").then((mod) => ({
+      default: mod.TopVideoProducts,
+    })),
+  { loading: () => <div className="bg-gray-800 rounded-lg h-64 animate-pulse border border-gray-700" /> }
+);
 const TopConversionProducts = dynamic(
   () =>
     import("@/components/admin/analytics/TopConversionProducts").then((mod) => ({
@@ -114,6 +122,7 @@ export default function StatisticsPage() {
   const [dateText, setDateText] = useState("");
   const [clickedProductsPage, setClickedProductsPage] = useState(1);
   const [conversionProductsPage, setConversionProductsPage] = useState(1);
+  const [videoProductsPage, setVideoProductsPage] = useState(1);
   const [enableAnalyticsFetch, setEnableAnalyticsFetch] = useState(false);
   const analyticsSectionRef = useRef<HTMLDivElement | null>(null);
   const { data, loading, error, fetchStatistics } = useStatistics(period, date);
@@ -153,6 +162,9 @@ export default function StatisticsPage() {
 
   const { products: conversionProducts, totalPages: conversionTotalPages, loading: conversionLoading } =
     useTopConversionProducts(10, conversionProductsPage, enableAnalyticsFetch);
+
+  const { products: videoProducts, totalPages: videoTotalPages, loading: videoLoading } =
+    useTopVideoProducts(10, videoProductsPage, enableAnalyticsFetch);
 
   const handlePeriodChange = (newPeriod: "day" | "week" | "month" | "year") => {
     setPeriod(newPeriod);
@@ -293,6 +305,17 @@ export default function StatisticsPage() {
                   onPageChange={handleConversionProductsPageChange}
                   products={conversionProducts}
                   loading={conversionLoading}
+                />
+              </div>
+
+              {/* Which products' TikTok videos visitors played */}
+              <div className="mt-6">
+                <TopVideoProducts
+                  page={videoProductsPage}
+                  totalPages={videoTotalPages}
+                  onPageChange={setVideoProductsPage}
+                  products={videoProducts}
+                  loading={videoLoading}
                 />
               </div>
             </>

@@ -185,7 +185,7 @@ function CategoryPageClientContent({
     : (page: number) => listingPagePath(`/category/${categorySlug}`, page);
 
   return (
-    <div className="container mx-auto px-4 pt-20 pb-4 md:px-6 lg:px-8 md:pt-24 md:pb-8">
+    <div className="container mx-auto px-4 pt-24 pb-4 md:px-6 lg:px-8 md:pb-8">
       {showFilters && (
         <div
           role="presentation"

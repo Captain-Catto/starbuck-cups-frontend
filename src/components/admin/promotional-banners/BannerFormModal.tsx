@@ -28,7 +28,15 @@ const createInitialFormData = (banner?: PromotionalBanner | null) =>
         description: banner.description || "",
         buttonText: banner.buttonText || "",
         buttonLink: banner.buttonLink || "",
-        priority: banner.priority || 0,
+        titleEn: banner.titleEn || "",
+        titleZh: banner.titleZh || "",
+        highlightTextEn: banner.highlightTextEn || "",
+        highlightTextZh: banner.highlightTextZh || "",
+        descriptionEn: banner.descriptionEn || "",
+        descriptionZh: banner.descriptionZh || "",
+        buttonTextEn: banner.buttonTextEn || "",
+        buttonTextZh: banner.buttonTextZh || "",
+        priority: Number(banner.priority) || 0, // BIGINT column: the API returns it as a string
         validFrom: banner.validFrom ? banner.validFrom.split("T")[0] : "",
         validUntil: banner.validUntil ? banner.validUntil.split("T")[0] : "",
       }
@@ -39,6 +47,14 @@ const createInitialFormData = (banner?: PromotionalBanner | null) =>
         description: "",
         buttonText: "Khám Phá Ngay",
         buttonLink: "/products",
+        titleEn: "",
+        titleZh: "",
+        highlightTextEn: "",
+        highlightTextZh: "",
+        descriptionEn: "",
+        descriptionZh: "",
+        buttonTextEn: "",
+        buttonTextZh: "",
         priority: 0,
         validFrom: "",
         validUntil: "",
@@ -85,6 +101,14 @@ function BannerFormModalContent({
       description: formData.description,
       buttonText: formData.buttonText,
       buttonLink: formData.buttonLink,
+      titleEn: formData.titleEn.trim() || null,
+      titleZh: formData.titleZh.trim() || null,
+      highlightTextEn: formData.highlightTextEn.trim() || null,
+      highlightTextZh: formData.highlightTextZh.trim() || null,
+      descriptionEn: formData.descriptionEn.trim() || null,
+      descriptionZh: formData.descriptionZh.trim() || null,
+      buttonTextEn: formData.buttonTextEn.trim() || null,
+      buttonTextZh: formData.buttonTextZh.trim() || null,
       priority: formData.priority,
       validFrom: formData.validFrom || null,
       validUntil: formData.validUntil || null,
@@ -226,6 +250,58 @@ function BannerFormModalContent({
               />
             </div>
           </div>
+
+          {/* English / Chinese: optional, empty shows the Vietnamese text on /en and /zh */}
+          <details className="rounded-lg border border-gray-700 bg-gray-900/30 p-3" open={Boolean(formData.titleEn || formData.titleZh)}>
+            <summary className="cursor-pointer text-sm font-medium text-white">Bản dịch tiếng Anh / tiếng Trung</summary>
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {(
+                [
+                  ["titleEn", "Tiêu đề (EN)"],
+                  ["titleZh", "Tiêu đề (ZH)"],
+                  ["highlightTextEn", "Dòng nổi bật (EN)"],
+                  ["highlightTextZh", "Dòng nổi bật (ZH)"],
+                  ["buttonTextEn", "Chữ trên nút (EN)"],
+                  ["buttonTextZh", "Chữ trên nút (ZH)"],
+                ] as const
+              ).map(([key, label]) => (
+                <div key={key}>
+                  <label className="block text-sm font-medium text-gray-300 mb-1" htmlFor={`bannerformmodal-${key}`}>
+                    {label}
+                  </label>
+                  <input
+                    id={`bannerformmodal-${key}`}
+                    type="text"
+                    maxLength={255}
+                    value={formData[key]}
+                    onChange={(e) => setFormData({ ...formData, [key]: e.target.value })}
+                    placeholder="Để trống = dùng tiếng Việt"
+                    className="w-full px-3 py-2 border border-gray-600 rounded-lg bg-gray-700 text-white placeholder-gray-400"
+                  />
+                </div>
+              ))}
+              {(
+                [
+                  ["descriptionEn", "Mô tả (EN)"],
+                  ["descriptionZh", "Mô tả (ZH)"],
+                ] as const
+              ).map(([key, label]) => (
+                <div key={key} className="sm:col-span-2">
+                  <label className="block text-sm font-medium text-gray-300 mb-1" htmlFor={`bannerformmodal-${key}`}>
+                    {label}
+                  </label>
+                  <textarea
+                    id={`bannerformmodal-${key}`}
+                    rows={3}
+                    value={formData[key]}
+                    onChange={(e) => setFormData({ ...formData, [key]: e.target.value })}
+                    placeholder="Để trống = dùng tiếng Việt"
+                    className="w-full px-3 py-2 border border-gray-600 rounded-lg bg-gray-700 text-white placeholder-gray-400"
+                  />
+                </div>
+              ))}
+            </div>
+          </details>
 
           {/* Priority */}
           <div>

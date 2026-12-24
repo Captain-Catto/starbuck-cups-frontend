@@ -6,6 +6,16 @@ export const siteConfig = {
   name: "H's shoucangpu - Collectible Gift Shop",
   /** Title suffix for pages whose own title is long (products), so Google doesn't cut it off. */
   shortName: "H's shoucangpu",
+  telephone: "0896686008",
+  email: "hasronleung@gmail.com",
+  // Same address as the contacts page and footer (messages: contacts.addressLine1-3).
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "254 Trần Hưng Đạo B",
+    addressLocality: "Phường Chợ Lớn",
+    addressRegion: "TP. Hồ Chí Minh",
+    addressCountry: "VN",
+  },
   description:
     "Chuyên ly Starbucks, cốc Starbucks chính hãng các nước. Starbucks Cups, Tumbler, bình giữ nhiệt chính hãng. 95% mẫu hàng sẵn, ship hoả tốc HCM. Quà tặng cao cấp, có dịch vụ gói quà.",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://hasron.vn",
@@ -28,6 +38,70 @@ export function getTranslatedLocales(
     const v = versions[l];
     return !!vi && !!v && (v.name !== vi.name || v.description !== vi.description);
   });
+}
+
+// Emoji and the joiners/variation selectors that glue them together. Built with the RegExp
+// constructor because the TS target (ES2017) rejects \p{...} in regex literals.
+const EMOJI_RE = new RegExp("[\\p{Extended_Pictographic}\\u{FE0F}\\u{200D}]", "gu");
+// "SB" as a word of its own ("SB x Stanley", "POKEMON+SB-tag"), not inside another word.
+const SB_RE = new RegExp("(?<![\\p{L}\\p{N}])SB(?![\\p{L}\\p{N}])", "gu");
+const STARBUCKS_RE = /starbucks/i;
+
+/**
+ * A product or category name as people search for it: emoji dropped, and the shop's shorthand
+ * "SB" / "ST@RBUCKS" written out as "Starbucks". Only for titles, meta tags and structured data;
+ * the name shown on the page stays as entered in the admin.
+ */
+export function searchFriendlyName(name: string): string {
+  return name
+    .replace(EMOJI_RE, "")
+    .replace(/st@rbucks/gi, "Starbucks")
+    .replace(SB_RE, "Starbucks")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** <title> text for a product: the search-friendly name, with "Starbucks" added if it has none. */
+export function productTitleName(name: string): string {
+  const clean = searchFriendlyName(name);
+  return STARBUCKS_RE.test(clean) ? clean : `${clean} - Starbucks`;
+}
+
+const CATEGORY_TITLE_SUFFIX: Record<string, string> = {
+  vi: "Starbucks Chính Hãng",
+  en: "Authentic Starbucks",
+  zh: "正品星巴克",
+};
+
+/**
+ * A category name for search results and AI tools. Category names are entered in capitals
+ * ("LY GIỮ NHIỆT"), which reads as shouting, so an all-caps name becomes Title Case.
+ */
+export function categoryDisplayName(name: string): string {
+  let cased = name;
+  if (name === name.toLocaleUpperCase("vi")) {
+    cased = name
+      .toLocaleLowerCase("vi")
+      .replace(new RegExp("(^|[\\s\\-(+/,])(\\p{L})", "gu"), (_m, sep: string, ch: string) =>
+        sep + ch.toLocaleUpperCase("vi")
+      );
+  }
+  return searchFriendlyName(cased);
+}
+
+/**
+ * <title> text for a category: its display name, with "Starbucks Chính Hãng" added when the name
+ * doesn't mention Starbucks.
+ */
+export function categoryTitleName(name: string, locale: string): string {
+  const clean = categoryDisplayName(name);
+  if (STARBUCKS_RE.test(clean)) return clean;
+  const suffix = CATEGORY_TITLE_SUFFIX[locale] ?? CATEGORY_TITLE_SUFFIX.vi;
+  // "Ly Giữ Nhiệt Starbucks Chính Hãng" reads naturally; names ending in digits or punctuation
+  // ("Sản Phẩm Dưới 700k", "Túi, Ví, Balo...") get a dash instead.
+  return new RegExp("^[\\p{L}\\s]+$", "u").test(clean)
+    ? `${clean} ${suffix}`
+    : `${clean} - ${suffix}`;
 }
 
 export function generateSEO(
@@ -190,7 +264,7 @@ export function generateProductStructuredData(product: Product) {
   return {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: product.name,
+    name: searchFriendlyName(product.name),
     ...(cleanDescription && { description: cleanDescription }),
     ...(images?.length && { image: images }),
     url: productUrl,
@@ -250,8 +324,13 @@ export function generateOrganizationStructuredData() {
     description: siteConfig.description,
     url: siteConfig.url,
     logo: `${siteConfig.url}/logo.png`,
+    email: siteConfig.email,
+    telephone: siteConfig.telephone,
+    address: siteConfig.address,
     contactPoint: {
       "@type": "ContactPoint",
+      telephone: siteConfig.telephone,
+      email: siteConfig.email,
       contactType: "customer service",
       availableLanguage: ["Vietnamese", "English", "Chinese"],
     },

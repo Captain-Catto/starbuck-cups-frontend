@@ -122,6 +122,7 @@ export interface ProductFormData {
   isFeatured: boolean;
   hasVariants: boolean;
   stockQuantity: number;
+  contributionPoints: number;
   productUrl: string;
   translations: ProductTranslationsInput;
 }
@@ -184,6 +185,7 @@ export function useProductForm(
     isFeatured: initialData?.isFeatured ?? false,
     hasVariants: initialData?.hasVariants ?? true,
     stockQuantity: initialData?.stockQuantity || 0,
+    contributionPoints: 1,
     productUrl: initialData?.productUrl || "",
     translations: createInitialTranslations(initialData),
   });
@@ -367,6 +369,7 @@ export function useProductForm(
           capacityId: tempFormData.hasVariants ? (tempFormData.capacityIds[0] || null) : null,
           categoryIds: tempFormData.categoryIds,
           stockQuantity: tempFormData.stockQuantity,
+          contributionPoints: tempFormData.contributionPoints,
           productUrl: toOptionalValue(tempFormData.productUrl) || "",
           isVip: tempFormData.isVip,
           isFeatured: tempFormData.isFeatured,
@@ -461,6 +464,7 @@ export function useProductForm(
       isFeatured: initialData?.isFeatured ?? false,
       hasVariants: initialData?.hasVariants ?? true,
       stockQuantity: initialData?.stockQuantity || 0,
+      contributionPoints: 1,
       productUrl: initialData?.productUrl || "",
       translations: createInitialTranslations(initialData) || EMPTY_TRANSLATIONS,
     });

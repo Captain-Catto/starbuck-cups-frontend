@@ -1,6 +1,6 @@
 export interface NotificationData {
   id: string;
-  type: "consultation" | "order" | "user" | "system" | "payment" | "inventory";
+  type: "consultation" | "order" | "user" | "system" | "payment" | "inventory" | "birthday";
   title: string;
   message: string;
   data?:
@@ -9,9 +9,24 @@ export interface NotificationData {
     | UserData
     | SystemData
     | PaymentData
-    | InventoryData;
+    | InventoryData
+    | BirthdayData;
   timestamp: string;
   read?: boolean;
+}
+
+/** A customer's birthday coming up within the week */
+export interface BirthdayData {
+  customerId: string;
+  customerName: string;
+  birthDay: number;
+  birthMonth: number;
+  /** 0 = today */
+  daysUntil: number;
+}
+
+export function isBirthdayData(data: NotificationData["data"]): data is BirthdayData {
+  return !!data && "customerId" in data && "birthMonth" in data;
 }
 
 export interface ConsultationData {

@@ -4,6 +4,7 @@ import {
   removeFromCart,
   clearCart,
   clearLocalStorage,
+  refreshCartProducts,
 } from "./slices/cartSlice";
 import type { RootState } from "./index";
 
@@ -13,7 +14,7 @@ const LEGACY_CART_STORAGE_KEY = "starbucks-cart";
 export const cartListenerMiddleware = createListenerMiddleware();
 
 cartListenerMiddleware.startListening({
-  matcher: isAnyOf(addToCart, removeFromCart, clearCart),
+  matcher: isAnyOf(addToCart, removeFromCart, clearCart, refreshCartProducts),
   effect: (_action, listenerApi) => {
     if (typeof window === "undefined") return;
     const items = (listenerApi.getState() as RootState).cart.items;

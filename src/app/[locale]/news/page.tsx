@@ -61,7 +61,7 @@ export default async function NewsPage({
 
   return (
     <div className="min-h-screen bg-zinc-950 text-white">
-      <div className="container mx-auto px-4 pt-20 pb-12 md:px-6 lg:px-8 md:pt-24">
+      <div className="container mx-auto px-4 pt-24 pb-12 md:px-6 lg:px-8">
         <h1 className="text-3xl font-bold mb-2">{tPage("title")}</h1>
         <p className="text-gray-400 mb-10">{tPage("subtitle")}</p>
 

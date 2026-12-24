@@ -57,6 +57,7 @@ export async function generateMetadata({
     description: t("homeDescription"),
     keywords: t("siteKeywords"),
     locale,
+    shortTitle: true,
     openGraph: {
       title: t("homeOgTitle"),
       description: t("homeOgDescription"),
@@ -81,9 +82,11 @@ async function fetchHeroImages(): Promise<HeroImageData[]> {
   }
 }
 
-async function fetchPromotionalBanner(): Promise<PromotionalBannerData | null> {
+async function fetchPromotionalBanner(locale: string): Promise<PromotionalBannerData | null> {
   try {
-    const res = await fetch(getApiUrl("promotional-banners"), {
+    // ?locale=en|zh: the backend sends the banner's English/Chinese text (Vietnamese when none is set)
+    const path = locale === "vi" ? "promotional-banners" : `promotional-banners?locale=${encodeURIComponent(locale)}`;
+    const res = await fetch(getApiUrl(path), {
       next: { revalidate: 300 },
       cache: "force-cache",
     });
@@ -102,7 +105,7 @@ async function fetchPromotionalBanner(): Promise<PromotionalBannerData | null> {
 async function fetchProducts(locale: string): Promise<Product[]> {
   try {
     const res = await fetch(
-      getApiUrl(`products/public?sortBy=createdAt&sortOrder=desc&limit=12&locale=${locale}`),
+      getApiUrl(`products/public?sortBy=createdAt&sortOrder=desc&limit=10&locale=${locale}`),
       { next: { revalidate: 300 }, cache: "force-cache" }
     );
     if (!res.ok) return [];
@@ -116,7 +119,7 @@ async function fetchProducts(locale: string): Promise<Product[]> {
 async function getHomePageData(locale: string): Promise<HomePageProps> {
   const [heroImages, promotionalBanner, products] = await Promise.all([
     fetchHeroImages(),
-    fetchPromotionalBanner(),
+    fetchPromotionalBanner(locale),
     fetchProducts(locale),
   ]);
   return { heroImages, promotionalBanner, products };

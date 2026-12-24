@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { parseBirthday } from "@/lib/birthday";
 import { useAppSelector } from "@/store";
 import { toast } from "sonner";
 import { getAdminToken, getAdminAuthHeaders } from "@/lib/admin-token";
@@ -21,6 +22,8 @@ export interface CustomerFormData {
   phoneNumber: string;
   notes: string;
   isVip: boolean;
+  /** "dd/mm" or "dd/mm/yyyy", optional */
+  birthday: string;
   address: Address;
 }
 
@@ -85,6 +88,7 @@ export function useCustomerForm(
     phoneNumber: initialData?.phoneNumber || "",
     notes: initialData?.notes || "",
     isVip: initialData?.isVip || false,
+    birthday: initialData?.birthday || "",
     address: initialData?.address || {
       addressLine: "",
       ward: "",
@@ -143,34 +147,17 @@ export function useCustomerForm(
   const validateForm = useCallback((): boolean => {
     const newErrors: ValidationErrors = {};
 
-    if (!formData.fullName.trim()) {
-      newErrors.fullName = "Họ tên là bắt buộc";
-    }
-
-    if (!formData.phoneNumber.trim()) {
-      newErrors.phoneNumber = "Số điện thoại là bắt buộc";
-    } else if (!/^[0-9+\-\s()]+$/.test(formData.phoneNumber.trim())) {
+    // Nothing is required; a phone number, when given, still has to look like one.
+    if (formData.phoneNumber.trim() && !/^[0-9+\-\s()]+$/.test(formData.phoneNumber.trim())) {
       newErrors.phoneNumber = "Số điện thoại không hợp lệ";
     }
-
-    // Only validate address fields when creating new customer (not editing)
-    if (!isEditing) {
-      if (!formData.address.addressLine.trim()) {
-        newErrors["address.addressLine"] = "Địa chỉ là bắt buộc";
-      }
-
-      if (!formData.address.district.trim()) {
-        newErrors["address.district"] = "Quận/Huyện là bắt buộc";
-      }
-
-      if (!formData.address.city.trim()) {
-        newErrors["address.city"] = "Thành phố là bắt buộc";
-      }
+    if (!parseBirthday(formData.birthday)) {
+      newErrors.birthday = "Gõ ngày/tháng, ví dụ 27/09 (năm không bắt buộc)";
     }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
-  }, [formData, isEditing]);
+  }, [formData]);
 
   const submitForm = useCallback(async (allowDuplicate = false) => {
     setDuplicates([]);
@@ -197,6 +184,9 @@ export function useCustomerForm(
         phoneNumber: string;
         notes: string | null;
         isVip: boolean;
+        birthDay?: number | null;
+        birthMonth?: number | null;
+        birthYear?: number | null;
         address?: {
           addressLine: string;
           ward?: string | null;
@@ -214,20 +204,20 @@ export function useCustomerForm(
         phoneNumber: formData.phoneNumber.trim(),
         notes: formData.notes.trim() || null,
         isVip: formData.isVip,
+        ...(parseBirthday(formData.birthday) ?? {}),
         ...(!isEditing && allowDuplicate ? { allowDuplicate: true } : {}),
       };
 
       // Only include address when creating new customer (not when editing)
       if (
         !isEditing &&
-        formData.address.addressLine.trim() &&
-        formData.address.city.trim()
+        formData.address.addressLine.trim()
       ) {
         payload.address = {
           addressLine: formData.address.addressLine.trim(),
-          ward: formData.address.ward?.trim() || null,
-          district: formData.address.district.trim() || null,
-          city: formData.address.city.trim(),
+          // Phường/quận/tỉnh are no longer asked for: the whole address goes in addressLine
+          district: null,
+          city: "",
           postalCode: formData.address.postalCode?.trim() || null,
           isDefault: true,
         };
@@ -291,6 +281,7 @@ export function useCustomerForm(
       phoneNumber: initialData?.phoneNumber || "",
       notes: initialData?.notes || "",
       isVip: initialData?.isVip || false,
+      birthday: initialData?.birthday || "",
       address: initialData?.address || {
         addressLine: "",
         ward: "",

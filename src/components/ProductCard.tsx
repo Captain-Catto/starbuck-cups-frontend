@@ -9,6 +9,7 @@ import { trackProductClick, trackAddToCartClick } from "@/lib/productAnalytics";
 import { ConditionalVipBadge } from "@/components/ui/VipBadge";
 import { ConditionalFeaturedBadge } from "@/components/ui/FeaturedBadge";
 import OptimizedImage from "@/components/OptimizedImage";
+import { TikTokIcon } from "@/components/ui/TikTokIcon";
 import { useTranslations } from "next-intl";
 
 interface ProductCardProps {
@@ -43,6 +44,7 @@ const ProductCard: React.FC<ProductCardProps> = memo(({
   prefetch,
 }) => {
   const tProduct = useTranslations("productDetail");
+  const hasTikTok = /(^|\.)tiktok\.com\//i.test((product.productUrl ?? "").replace(/^https?:\/\//, ""));
   // The hover (second) image is mounted on the first mouse hover only. Rendering it up front
   // made every visitor download it, phones included: the server cannot tell a touch device, so
   // the <img> was in the HTML and started loading before hydration could remove it.
@@ -92,11 +94,28 @@ const ProductCard: React.FC<ProductCardProps> = memo(({
             </div>
           )}
 
-          {/* Pinned Badge - BOTTOM LEFT */}
-          {showBadges && product.pinnedAt && (
-            <div className="absolute bottom-3 left-3 z-10 inline-flex items-center gap-1 rounded-full bg-black/70 px-2 py-1 text-xs font-medium text-yellow-400">
-              <Pin className="size-3" aria-hidden="true" />
-              {tProduct("pinned")}
+          {/* Pinned and TikTok-video badges - BOTTOM LEFT. Icons only; the labels stay for
+              screen readers and as hover tooltips. */}
+          {showBadges && (product.pinnedAt || hasTikTok) && (
+            <div className="absolute bottom-3 left-3 z-10 flex items-center gap-1.5">
+              {product.pinnedAt && (
+                <div
+                  title={tProduct("pinned")}
+                  className="inline-flex items-center justify-center rounded-full bg-black/70 p-1.5 text-yellow-400"
+                >
+                  <Pin className="size-3.5" aria-hidden="true" />
+                  <span className="sr-only">{tProduct("pinned")}</span>
+                </div>
+              )}
+              {hasTikTok && (
+                <div
+                  title={tProduct("hasVideo")}
+                  className="inline-flex items-center justify-center rounded-full bg-black/70 p-1.5"
+                >
+                  <TikTokIcon className="size-3.5" />
+                  <span className="sr-only">{tProduct("hasVideo")}</span>
+                </div>
+              )}
             </div>
           )}
 

@@ -13,6 +13,7 @@ import {
 import { clientApi } from "@/lib/client-api";
 import type { NotificationData } from "@/types/notification.types";
 import {
+  isBirthdayData,
   isConsultationData,
   isOrderData,
 } from "@/types/notification.types";
@@ -192,6 +193,8 @@ export function useNotifications(): UseNotificationsReturn {
         if (isOrderData(notification.data) && notification.data.orderId) {
           router.push(`/admin/orders/${notification.data.orderId}`);
         }
+      } else if (notification.type === "birthday" && isBirthdayData(notification.data)) {
+        router.push(`/admin/customers/${notification.data.customerId}`);
       }
     } catch {
       toast.error("Không thể xử lý thông báo");

@@ -10,8 +10,8 @@
     "continueShopping": "Tiếp tục mua sắm",
     "brandName": "H's shoucangpu",
     "brandShort": "H's",
-    "quickActions": "Quick Actions",
-    "toggleMenu": "Toggle menu",
+    "quickActions": "Thao tác nhanh",
+    "toggleMenu": "Mở menu",
     "closeMenu": "Đóng menu",
     "goToHome": "Về trang chủ",
     "backToTop": "Về đầu trang",
@@ -80,6 +80,7 @@
     "support247": "Hỗ trợ 24/7"
   },
   "cart": {
+    "closeCart": "Đóng giỏ hàng",
     "title": "Giỏ tư vấn ({count} sản phẩm)",
     "emptyTitle": "Giỏ tư vấn trống",
     "emptyDescription": "Thêm sản phẩm vào giỏ để được tư vấn chi tiết",
@@ -124,6 +125,7 @@
     "alreadyExists": "{name} đã có trong giỏ tư vấn"
   },
   "productDetail": {
+    "hasVideo": "Có video TikTok",
     "pinned": "Ghim",
     "color": "Màu sắc",
     "capacity": "Dung tích",
@@ -198,9 +200,9 @@
     "siteTitle": "H's shoucangpu - Collectible Gift Shop",
     "siteDescription": "Chuyên ly Starbucks, cốc Starbucks chính hãng các nước. Starbucks Cups, Tumbler, bình giữ nhiệt chính hãng. 95% mẫu hàng sẵn, ship hoả tốc HCM. Quà tặng cao cấp, có dịch vụ gói quà.",
     "siteKeywords": "starbucks, ly starbucks, ly starbuck, cốc starbucks, cốc starbuck, starbucks cups, starbucks cup, starbuck cups, starbuck cup, cups, tumbler, ly giữ nhiệt, starbucks vietnam, starbuck vietnam, ly starbucks chính hãng, ly starbuck chính hãng, mua ly starbuck, mua ly starbucks, mua cốc starbucks, bình starbucks chính hãng, bình giữ nhiệt starbucks, ly giữ nhiệt starbucks, ly sứ starbucks, ly starbucks giá rẻ, ly starbucks hcm, quà tặng starbucks, ly starbucks chính hãng hcm, cốc starbucks sưu tầm, mua ly starbucks auth, ly starbucks auth, ly starbucks nhập khẩu, ly starbucks limited edition, ly starbucks các nước, tumbler starbucks chính hãng, bình nước starbucks, ly starbucks quà tặng, hasron, hasron starbucks, h's shoucangpu, hasron leung",
-    "homeTitle": "Trang chủ",
+    "homeTitle": "Ly Starbucks Chính Hãng - Shop Sưu Tầm HCM",
     "homeDescription": "Chuyên ly Starbucks, cốc Starbucks chính hãng các nước. Starbucks Cups, Tumbler, bình giữ nhiệt chính hãng. 95% mẫu hàng sẵn, ship hoả tốc HCM. Quà tặng cao cấp, có dịch vụ gói quà.",
-    "homeOgTitle": "H's shoucangpu - Trang chủ",
+    "homeOgTitle": "Ly Starbucks Chính Hãng Các Nước | H's shoucangpu",
     "homeOgDescription": "Chuyên ly Starbucks, cốc Starbucks chính hãng các nước. Starbucks Cups, Tumbler, bình giữ nhiệt. 95% mẫu hàng sẵn, ship hoả tốc HCM. Quà tặng cao cấp.",
     "contactsTitle": "Liên hệ",
     "contactsDescription": "Liên hệ với H's shoucangpu - Chuyên cung cấp ly Starbucks chính hãng. Hotline: 0896 686 008, Zalo, Messenger.",
@@ -209,7 +211,7 @@
     "contactsOgDescription": "Liên hệ với chúng tôi qua Hotline, Zalo hoặc Messenger để được tư vấn về sản phẩm ly Starbucks chính hãng.",
     "twitterTitle": "H's shoucangpu - Tiệm sưu tầm của H",
     "twitterDescription": "Ly Starbucks chính hãng các nước. 95% mẫu hàng sẵn, ship hoả tốc HCM. Quà tặng cao cấp, có dịch vụ gói quà.",
-    "productsPageTitle": "Sản phẩm",
+    "productsPageTitle": "Sản Phẩm Starbucks: Ly, Bình Giữ Nhiệt, Cốc Sứ",
     "productsPageDescription": "Ly Starbucks, bình giữ nhiệt, cốc Starbucks chính hãng từ Mỹ, Nhật, Hàn, Trung Quốc. 95% sẵn hàng, ship hỏa tốc HCM, toàn quốc. Tư vấn 24/7: 0896 686 008.",
     "cartPageTitle": "Giỏ tư vấn",
     "cartPageDescription": "Xem lại các sản phẩm Starbucks bạn quan tâm và gửi yêu cầu tư vấn nhanh tại H's shoucangpu.",
@@ -242,6 +244,9 @@
     "metaDescriptionFallback": "Khám phá {name} Starbucks chính hãng tại H's shoucangpu. 95% mẫu sẵn hàng, ship hỏa tốc TP.HCM và toàn quốc. Quà tặng cao cấp, có dịch vụ gói quà."
   },
   "imageViewer": {
+    "videoThumb": "Video",
+    "openOnTikTok": "Mở trên TikTok",
+    "videoTitle": "Video TikTok: {title}",
     "close": "Đóng",
     "closeModal": "Đóng modal",
     "previousImage": "Hình trước",

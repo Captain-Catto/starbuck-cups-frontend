@@ -24,6 +24,10 @@ interface CategoryWithCount extends Category {
 interface CategoryFormData {
   name: string;
   description: string;
+  nameEn: string;
+  nameZh: string;
+  descriptionEn: string;
+  descriptionZh: string;
   isActive: boolean;
 }
 
@@ -99,6 +103,10 @@ export function useCategories(): UseCategoriesReturn {
   const [formData, setFormData] = useState<CategoryFormData>({
     name: "",
     description: "",
+    nameEn: "",
+    nameZh: "",
+    descriptionEn: "",
+    descriptionZh: "",
     isActive: true,
   });
   const [formErrors, setFormErrors] = useState<CategoryFormErrors>({});
@@ -212,6 +220,10 @@ export function useCategories(): UseCategoriesReturn {
     setFormData({
       name: category.name,
       description: category.description || "",
+      nameEn: category.nameEn ?? "",
+      nameZh: category.nameZh ?? "",
+      descriptionEn: category.descriptionEn ?? "",
+      descriptionZh: category.descriptionZh ?? "",
       isActive: category.isActive,
     });
     setFormErrors({});
@@ -313,6 +325,10 @@ export function useCategories(): UseCategoriesReturn {
     setFormData({
       name: "",
       description: "",
+      nameEn: "",
+      nameZh: "",
+      descriptionEn: "",
+      descriptionZh: "",
       isActive: true,
     });
     setFormErrors({});

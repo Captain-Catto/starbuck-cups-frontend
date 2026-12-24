@@ -80,6 +80,7 @@
     "support247": "24/7 全天候服务"
   },
   "cart": {
+    "closeCart": "关闭购物车",
     "title": "咨询购物车（{count}件产品）",
     "emptyTitle": "购物车为空",
     "emptyDescription": "添加产品以获取详细咨询",
@@ -124,6 +125,7 @@
     "alreadyExists": "{name} 已在咨询购物车中"
   },
   "productDetail": {
+    "hasVideo": "有 TikTok 视频",
     "pinned": "置顶",
     "color": "颜色",
     "capacity": "容量",
@@ -198,9 +200,9 @@
     "siteTitle": "H's 收藏铺 - 收藏礼品店",
     "siteDescription": "各国正品Starbucks杯子。95%商品现货火速发货胡志明市。高端奢华礼品，提供礼品包装。24/7火速快递。",
     "siteKeywords": "星巴克, 星巴克杯子, 保温杯, 星巴克越南, 正品星巴克, 星巴克收藏, shoucangpu, hasron.com, hasron, h's, h's shoucangpu, hasron leung, 收藏杯",
-    "homeTitle": "首页",
+    "homeTitle": "正品星巴克杯 - 胡志明市收藏店",
     "homeDescription": "各国正品Starbucks杯子。95%商品现货火速发货胡志明市。高端奢华礼品，提供礼品包装。24/7火速快递。",
-    "homeOgTitle": "H's 收藏铺 - 首页",
+    "homeOgTitle": "各国正品星巴克杯 | H's 收藏铺",
     "homeOgDescription": "各国正品Starbucks杯子。95%商品现货火速发货胡志明市。高端奢华礼品，提供礼品包装。",
     "contactsTitle": "联系我们",
     "contactsDescription": "联系 H's 收藏铺 - 正品星巴克杯子供应商。热线：0896 686 008, Zalo, Messenger。",
@@ -209,7 +211,7 @@
     "contactsOgDescription": "通过热线、Zalo或Messenger联系我们，获取正品星巴克杯子咨询。",
     "twitterTitle": "H's 收藏铺 - H的收藏店",
     "twitterDescription": "各国正品Starbucks杯子。95%商品现货火速发货胡志明市。高端奢华礼品，提供礼品包装。",
-    "productsPageTitle": "产品",
+    "productsPageTitle": "星巴克商品：杯子、保温杯、马克杯",
     "productsPageDescription": "正品星巴克杯、保温杯及纪念品，来自美国、日本、韩国、中国。95%现货，全国极速配送。24/7咨询：0896 686 008。",
     "cartPageTitle": "咨询购物车",
     "cartPageDescription": "查看您感兴趣的星巴克商品，并向 H's 收藏铺快速提交咨询请求。",
@@ -242,6 +244,9 @@
     "metaDescriptionFallback": "探索H's收藏铺的正品星巴克{name}。95%现货，胡志明市及全国极速配送。高端礼品，提供包装服务。"
   },
   "imageViewer": {
+    "videoThumb": "视频",
+    "openOnTikTok": "在 TikTok 打开",
+    "videoTitle": "TikTok 视频：{title}",
     "close": "关闭",
     "closeModal": "关闭弹窗",
     "previousImage": "上一张图片",

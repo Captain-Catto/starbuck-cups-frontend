@@ -80,6 +80,7 @@
     "support247": "24/7 Support"
   },
   "cart": {
+    "closeCart": "Close cart",
     "title": "Consultation cart ({count} items)",
     "emptyTitle": "Cart is empty",
     "emptyDescription": "Add products to get detailed consultation",
@@ -124,6 +125,7 @@
     "alreadyExists": "{name} is already in the consultation cart"
   },
   "productDetail": {
+    "hasVideo": "Has TikTok video",
     "pinned": "Pinned",
     "color": "Color",
     "capacity": "Capacity",
@@ -198,9 +200,9 @@
     "siteTitle": "H's shoucangpu - Collectible Gift Shop",
     "siteDescription": "Authentic Starbucks Cups from around the world. Starbucks Tumbler, thermal cups, collectible mugs. 95% in stock, express delivery HCM. Premium luxury gifts with gift wrapping service.",
     "siteKeywords": "starbucks, starbucks cups, starbucks cup, starbuck cups, starbuck cup, tumbler, starbucks tumbler, thermal cup, starbucks vietnam, authentic starbucks, buy starbucks cups, buy starbucks cup, starbucks collection, starbucks mug, collectible cups, authentic starbucks cups hcm, starbucks collectible cups, buy starbucks auth, starbucks imported cups, starbucks limited edition, starbucks cups worldwide, authentic starbucks tumbler, starbucks water bottle, starbucks gift cup, hasron, h's shoucangpu, hasron leung",
-    "homeTitle": "Home",
+    "homeTitle": "Authentic Starbucks Cups - Collectible Shop HCMC",
     "homeDescription": "Authentic Starbucks Cups from around the world. Starbucks Tumbler, thermal cups, collectible mugs. 95% in stock, express delivery HCM. Premium luxury gifts with gift wrapping service.",
-    "homeOgTitle": "H's shoucangpu - Home",
+    "homeOgTitle": "Authentic Starbucks Cups From Around the World | H's shoucangpu",
     "homeOgDescription": "Authentic Starbucks Cups from around the world. Starbucks Tumbler, thermal cups, collectible mugs. 95% in stock, express delivery HCM. Premium luxury gifts.",
     "contactsTitle": "Contact",
     "contactsDescription": "Contact H's shoucangpu - Authentic Starbucks cup supplier. Hotline: 0896 686 008, Zalo, Messenger.",
@@ -209,7 +211,7 @@
     "contactsOgDescription": "Contact us via Hotline, Zalo or Messenger for consultation on authentic Starbucks cups.",
     "twitterTitle": "H's shoucangpu - H's Collection Shop",
     "twitterDescription": "Authentic Starbucks cups from around the world. 95% in stock, express delivery HCM. Premium luxury gifts with gift wrapping.",
-    "productsPageTitle": "Products",
+    "productsPageTitle": "Starbucks Products: Cups, Tumblers, Mugs",
     "productsPageDescription": "Authentic Starbucks cups, tumblers & collectibles from the US, Japan, Korea, China. 95% in stock, express delivery nationwide. 24/7 support: 0896 686 008.",
     "cartPageTitle": "Consultation Cart",
     "cartPageDescription": "Review the Starbucks products you are interested in and send a quick consultation request to H's shoucangpu.",
@@ -242,6 +244,9 @@
     "metaDescriptionFallback": "Explore authentic Starbucks {name} at H's shoucangpu. 95% in stock, express delivery in HCMC and nationwide. Premium gifts with wrapping service."
   },
   "imageViewer": {
+    "videoThumb": "Video",
+    "openOnTikTok": "Open on TikTok",
+    "videoTitle": "TikTok video: {title}",
     "close": "Close",
     "closeModal": "Close modal",
     "previousImage": "Previous image",

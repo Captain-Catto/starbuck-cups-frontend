@@ -1,12 +1,18 @@
 "use client";
 
-import { useReducer } from "react";
-import { Plus, Search, Filter, Download } from "lucide-react";
+import { useReducer, useState } from "react";
+import { Plus, Search, Filter, Download, Award } from "lucide-react";
 import Link from "next/link";
 import { CustomerList } from "@/components/admin/customers/CustomerList";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { useRole } from "@/hooks/useRole";
 import { PERMISSIONS } from "@/lib/permissions";
+import { currentVnYear } from "@/lib/customerTier";
+import { useTierThresholds } from "@/hooks/admin/useTierThresholds";
+import { TierThresholdsModal } from "@/components/admin/customers/TierThresholdsModal";
+
+// Years the yearly numbers can be shown for: this year back to 2024, plus all time.
+const FIRST_YEAR = 2024;
 
 interface FilterState {
   searchTerm: string;
@@ -71,6 +77,11 @@ export default function CustomersPage() {
     sortBy,
     sortOrder,
   } = state;
+  const thisYear = currentVnYear();
+  const [year, setYear] = useState(String(thisYear));
+  const [showThresholds, setShowThresholds] = useState(false);
+  const { thresholds, save: saveThresholds } = useTierThresholds();
+  const years = Array.from({ length: Math.max(1, thisYear - FIRST_YEAR + 1) }, (_, i) => String(thisYear - i));
 
   return (
     <div className="space-y-6 bg-gray-900 min-h-screen p-6">
@@ -79,6 +90,16 @@ export default function CustomersPage() {
         description="Quản lý thông tin khách hàng và địa chỉ giao hàng"
         action={
           <div className="flex gap-3">
+            {can(PERMISSIONS.CUSTOMERS_MANAGE) && (
+              <button
+                type="button"
+                onClick={() => setShowThresholds(true)}
+                className="inline-flex items-center gap-2 px-4 py-2 text-gray-300 bg-gray-800 border border-gray-600 rounded-lg hover:bg-gray-700 transition-colors cursor-pointer"
+              >
+                <Award className="size-4" />
+                Mốc cấp bậc
+              </button>
+            )}
             <button type="button" className="inline-flex items-center gap-2 px-4 py-2 text-gray-300 bg-gray-800 border border-gray-600 rounded-lg hover:bg-gray-700 transition-colors cursor-pointer">
               <Download className="size-4" />
               Xuất Excel
@@ -109,6 +130,20 @@ export default function CustomersPage() {
               className="w-full pl-10 pr-4 py-2 border border-gray-600 rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-transparent bg-gray-700 text-white placeholder-gray-400"
             />
           </div>
+          {/* Doanh số, số SP, độ cống hiến, quà and cấp bậc are counted per year */}
+          <select
+            aria-label="Năm"
+            value={year}
+            onChange={(e) => setYear(e.target.value)}
+            className="px-3 py-2 border border-gray-600 rounded-lg bg-gray-700 text-white"
+          >
+            {years.map((y) => (
+              <option key={y} value={y}>
+                Năm {y}
+              </option>
+            ))}
+            <option value="all">Tất cả các năm</option>
+          </select>
           <button type="button"
             onClick={() => dispatch({ type: "TOGGLE_FILTER" })}
             className="flex items-center gap-2 px-4 py-2 text-gray-300 bg-gray-700 rounded-lg hover:bg-gray-600 cursor-pointer"
@@ -178,11 +213,13 @@ export default function CustomersPage() {
                   <option value="fullName-asc">Tên khách hàng (A-Z)</option>
                   <option value="fullName-desc">Tên khách hàng (Z-A)</option>
                   <option value="totalSpent-desc">
-                    Tổng tiền chi tiêu (Nhiều nhất)
+                    Doanh số (Nhiều nhất)
                   </option>
                   <option value="totalSpent-asc">
-                    Tổng tiền chi tiêu (Ít nhất)
+                    Doanh số (Ít nhất)
                   </option>
+                  <option value="contributionPoints-desc">Độ cống hiến (Cao nhất)</option>
+                  <option value="contributionPoints-asc">Độ cống hiến (Thấp nhất)</option>
                   <option value="orderCount-desc">
                     Số đơn hàng (Nhiều nhất)
                   </option>
@@ -202,7 +239,17 @@ export default function CustomersPage() {
         dateTo={dateTo}
         sortBy={sortBy}
         sortOrder={sortOrder}
+        year={year}
+        thresholds={thresholds}
       />
+
+      {showThresholds && (
+        <TierThresholdsModal
+          thresholds={thresholds}
+          onSave={saveThresholds}
+          onClose={() => setShowThresholds(false)}
+        />
+      )}
     </div>
   );
 }

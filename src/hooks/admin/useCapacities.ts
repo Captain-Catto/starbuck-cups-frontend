@@ -21,6 +21,8 @@ interface CapacityWithCount extends Capacity {
 
 interface CapacityFormData {
   name: string;
+  nameEn: string;
+  nameZh: string;
   volumeMl: number;
   isActive: boolean;
 }
@@ -102,6 +104,8 @@ export function useCapacities(): UseCapacitiesReturn {
   const [editingCapacity, setEditingCapacity] = useState<Capacity | null>(null);
   const [formData, setFormData] = useState<CapacityFormData>({
     name: "",
+    nameEn: "",
+    nameZh: "",
     volumeMl: 0,
     isActive: true,
   });
@@ -222,6 +226,8 @@ export function useCapacities(): UseCapacitiesReturn {
     setEditingCapacity(capacity);
     setFormData({
       name: capacity.name,
+      nameEn: capacity.nameEn ?? "",
+      nameZh: capacity.nameZh ?? "",
       volumeMl: capacity.volumeMl,
       isActive: capacity.isActive,
     });
@@ -324,6 +330,8 @@ export function useCapacities(): UseCapacitiesReturn {
     setEditingCapacity(null);
     setFormData({
       name: "",
+      nameEn: "",
+      nameZh: "",
       volumeMl: 0,
       isActive: true,
     });

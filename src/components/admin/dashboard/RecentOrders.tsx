@@ -2,19 +2,16 @@ import { memo, useCallback } from "react";
 import { ShoppingCart, Clock, ExternalLink } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { RecentOrder } from "@/lib/client-dashboard-api";
+import { formatK } from "@/lib/revenueFormula";
 
 interface RecentOrdersProps {
   orders: RecentOrder[];
   loading: boolean;
 }
 
-const viCurrencyFormatter = new Intl.NumberFormat("vi-VN", {
-  style: "currency",
-  currency: "VND",
-});
-
+// Money in nghìn đồng like the customer pages ("1.285")
 const formatCurrency = (amount: number | undefined | null) => {
-  return viCurrencyFormatter.format(amount || 0);
+  return formatK(amount || 0);
 };
 
 const formatRelativeTime = (dateString: string | undefined | null) => {

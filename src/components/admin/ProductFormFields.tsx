@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import type { Category, Color, Capacity, ProductLocale } from "@/types";
 import type { ProductTranslationsInput } from "@/types";
 import { VipToggle } from "./VipRadio";
@@ -19,6 +19,7 @@ interface ProductFormFieldsData {
   capacityId?: string;
   capacityIds?: string[];
   stockQuantity: number;
+  contributionPoints?: number;
   productUrl: string;
   isActive: boolean;
   isVip: boolean;
@@ -52,6 +53,7 @@ interface ProductFormFieldsProps {
   pinStats?: { count: number; max: number } | null;
   showPinToggle?: boolean;
 }
+
 
 export function ProductFormFields({
   formData,
@@ -214,6 +216,8 @@ export function ProductFormFields({
           </>
         )}
       </div>
+
+      {/* Độ cống hiến per product is no longer edited here (the admin asked to hide it); saved values are kept */}
 
       {/* Stock and Product URL Row */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

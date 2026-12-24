@@ -9,7 +9,11 @@ export async function GET(
   try {
     const { customerId } = await params;
 
-    const response = await fetch(getApiUrl(`admin/customers/${customerId}`), {
+    // Forward ?year= (which year the order numbers cover)
+    const url = new URL(getApiUrl(`admin/customers/${customerId}`));
+    request.nextUrl.searchParams.forEach((value, key) => url.searchParams.append(key, value));
+
+    const response = await fetch(url.toString(), {
       cache: "no-store",
       method: "GET",
       headers: {

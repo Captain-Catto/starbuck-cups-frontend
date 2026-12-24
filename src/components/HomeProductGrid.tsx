@@ -10,7 +10,8 @@ import { ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
-const PRODUCTS_PER_ROW = 4;
+// Each reveal block fills whole rows at both 2 columns (mobile) and 5 columns (laptop).
+const PRODUCTS_PER_ROW = 10;
 
 interface HomeProductGridProps {
   products: Product[];
@@ -33,7 +34,7 @@ const ProductRow = memo(function ProductRow({
   }, [dispatch]);
 
   return (
-    <ScrollReveal className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <ScrollReveal className="grid grid-cols-2 lg:grid-cols-5 gap-4">
       {row.map((product, productIndex) => {
         const globalIndex = rowIndex * PRODUCTS_PER_ROW + productIndex;
         return (
@@ -80,7 +81,7 @@ export default function HomeProductGrid({
             key={`${selectedCategory}-${rowIndex}`}
             row={row}
             rowIndex={rowIndex}
-            imageSizes="(max-width: 1023px) calc(50vw - 1.5rem), calc(25vw - 1.5rem)"
+            imageSizes="(max-width: 1023px) calc(50vw - 1.5rem), calc(20vw - 1.5rem)"
           />
         ))}
       </div>

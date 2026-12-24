@@ -3,7 +3,7 @@ import { Link } from "@/i18n/routing";
 import { useTranslations } from "next-intl";
 import { ChristmasFooterScene } from "@/components/effects/ChristmasFooterScene";
 import { TetFooterScene } from "@/components/effects/tet/TetFooterScene";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { getFilterCategories } from "@/lib/listing-data";
 
 /**
@@ -11,9 +11,10 @@ import { getFilterCategories } from "@/lib/listing-data";
  * else in the server HTML linked to them (the header/filter menus render on the client).
  */
 async function FooterCategories() {
+  const locale = await getLocale();
   const [t, categories] = await Promise.all([
     getTranslations("footer"),
-    getFilterCategories(),
+    getFilterCategories(locale),
   ]);
   const active = categories.filter((c) => c.isActive !== false);
   if (active.length === 0) return null;
@@ -21,13 +22,13 @@ async function FooterCategories() {
   return (
     <nav className="mt-10 pt-8 border-t border-neutral-900" aria-label={t("categories")}>
       <h3 className="text-xl font-bold mb-4">{t("categories")}</h3>
-      <ul className="flex flex-wrap gap-x-6 gap-y-2">
+      <ul className="flex flex-wrap gap-2">
         {active.map((category) => (
           <li key={category.id}>
             <Link
               href={`/category/${category.slug}`}
               prefetch={false}
-              className="text-sm text-neutral-300 hover:text-white transition-colors"
+              className="inline-block rounded-md border border-neutral-800 bg-neutral-900 px-3 py-1.5 text-sm text-neutral-200 hover:border-neutral-600 hover:bg-neutral-800 hover:text-white transition-colors"
             >
               {category.name}
             </Link>

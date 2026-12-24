@@ -13,7 +13,7 @@ export interface GridConfig {
  * Reduced for larger, more readable product cards
  */
 export const getColumnsForWidth = (width: number): number => {
-  if (width >= 1024) return 4; // lg screens and above
+  if (width >= 1024) return 5; // lg screens and above
   if (width >= 768) return 3; // md screens
   if (width >= 640) return 2; // sm screens
   return 2; // mobile default
@@ -74,14 +74,14 @@ export const getResponsiveGridClasses = (
 ): string => {
   switch (layout) {
     case "homepage":
-      return "grid grid-cols-2 lg:grid-cols-4 gap-4";
+      return "grid grid-cols-2 lg:grid-cols-5 gap-4";
 
     case "related":
-      return "grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4";
+      return "grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4";
 
     case "products":
     default:
-      return "grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4";
+      return "grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4";
   }
 };
 
@@ -90,11 +90,12 @@ export const getResponsiveGridClasses = (
  * Used by both the server (page.tsx) and the client (ProductsGrid.tsx)
  * so that `initialQueryKey` always matches client-side params.
  */
-export const PRODUCTS_PAGE_LIMIT = 24;
+// 30 fills whole rows at 2, 3 and 5 columns (phone, tablet, laptop); 24 left a gap at 5.
+export const PRODUCTS_PAGE_LIMIT = 30;
 
 /**
  * Get fixed limit for products page
- * Returns 24 products per page to reduce initial render/main-thread pressure
+ * Returns 30 products per page to reduce initial render/main-thread pressure
  */
 export const getProductsPageLimit = (): number => {
   return PRODUCTS_PAGE_LIMIT;

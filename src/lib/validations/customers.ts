@@ -6,8 +6,8 @@ export const addressSchema = z.object({
   label: z.string().min(1, 'Nhãn địa chỉ là bắt buộc').max(50, 'Nhãn địa chỉ không được quá 50 ký tự'),
   streetAddress: z.string().min(1, 'Địa chỉ là bắt buộc').max(500, 'Địa chỉ không được quá 500 ký tự'),
   ward: z.string().max(100, 'Phường/Xã không được quá 100 ký tự').optional(),
-  district: z.string().min(1, 'Quận/Huyện là bắt buộc').max(100, 'Quận/Huyện không được quá 100 ký tự'),
-  city: z.string().min(1, 'Tỉnh/Thành phố là bắt buộc').max(100, 'Tỉnh/Thành phố không được quá 100 ký tự'),
+  district: z.string().max(100, 'Quận/Huyện không được quá 100 ký tự').optional(),
+  city: z.string().max(100, 'Tỉnh/Thành phố không được quá 100 ký tự').optional(),
   postalCode: z.string().max(20, 'Mã bưu điện không được quá 20 ký tự').optional(),
   isDefault: z.boolean().default(false),
 });

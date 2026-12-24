@@ -1,15 +1,19 @@
 "use client";
 
+import { messengerUrl } from "@/lib/contactLinks";
+import { formatK } from "@/lib/revenueFormula";
+
 import { useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, Edit, Trash2 } from "lucide-react";
+import { Eye, Edit, MessageCircle, Trash2 } from "lucide-react";
 
 import { useAdminCustomers } from "@/hooks/admin/useCustomers";
 import { CustomerConfirmModal } from "./CustomerConfirmModal";
 import { timeAgo } from "@/lib/utils/dateUtils";
 import { useRole } from "@/hooks/useRole";
 import { PERMISSIONS } from "@/lib/permissions";
+import { customerTier, giftValue, formatPoints, TIER_LEVELS, type TierThresholds, vnDaysSince, daysAgoLabel, INACTIVE_DAYS } from "@/lib/customerTier";
 
 const formatDate = (dateString: string) =>
   new Date(dateString).toLocaleDateString("vi-VN", {
@@ -20,8 +24,6 @@ const formatDate = (dateString: string) =>
     minute: "2-digit",
   });
 
-const viCurrencyFormatter = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" });
-const formatCurrency = (amount: number) => viCurrencyFormatter.format(amount);
 
 interface CustomerListProps {
   searchTerm: string;
@@ -30,6 +32,9 @@ interface CustomerListProps {
   dateTo?: string;
   sortBy?: string;
   sortOrder?: "asc" | "desc";
+  /** Year the numbers cover ("2026"), or "all" */
+  year: string;
+  thresholds: TierThresholds;
 }
 
 export function CustomerList({
@@ -39,6 +44,8 @@ export function CustomerList({
   dateTo = "",
   sortBy = "createdAt",
   sortOrder = "desc",
+  year,
+  thresholds,
 }: CustomerListProps) {
   const router = useRouter();
   const { can } = useRole();
@@ -51,7 +58,7 @@ export function CustomerList({
     handleDelete,
     performDelete,
     setConfirmModal,
-  } = useAdminCustomers(searchTerm, vipStatus, dateFrom, dateTo);
+  } = useAdminCustomers(searchTerm, vipStatus, dateFrom, dateTo, year);
 
   // Sort API results client-side since backend always returns createdAt DESC
   const sortedCustomers = useMemo(() => {
@@ -68,6 +75,10 @@ export function CustomerList({
         case "totalSpent":
           aValue = a.totalSpent || 0;
           bValue = b.totalSpent || 0;
+          break;
+        case "contributionPoints":
+          aValue = Number(a.contributionPoints) || 0;
+          bValue = Number(b.contributionPoints) || 0;
           break;
         case "orderCount":
           aValue = a._count?.orders || 0;
@@ -148,6 +159,9 @@ export function CustomerList({
         <table className="min-w-full divide-y divide-gray-700">
           <thead className="bg-gray-700">
             <tr>
+              <th className="py-3 pl-4 pr-2 text-right text-xs font-medium text-white uppercase tracking-wider">
+                STT
+              </th>
               <th className="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">
                 Thông tin khách hàng
               </th>
@@ -155,13 +169,36 @@ export function CustomerList({
                 Liên hệ
               </th>
               <th className="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">
-                Địa chỉ
-              </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">
                 Đã tạo
               </th>
               <th className="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">
-                Tổng tiền chi tiêu
+                Doanh số
+              </th>
+              <th
+                className="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider"
+                title="Tổng số sản phẩm trong các đơn đã giao"
+              >
+                Số lượng SP
+              </th>
+              <th
+                className="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider"
+                title="Cộng điểm của từng sản phẩm trong các đơn đã giao (1 điểm hàng bán thường, 0.5/0.2 hàng sale)"
+              >
+                Độ CH
+              </th>
+              <th
+                className="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider"
+                title="Doanh số × (1,9% VIP1–VIP2, 2,3% từ VIP3) × độ CH ÷ số lượng SP"
+              >
+                Trị giá quà
+              </th>
+              <th
+                className="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider"
+                title={`Theo doanh số: ${TIER_LEVELS.toReversed()
+                  .map((l) => `${l.tier.label} từ ${formatK(thresholds[l.key])}`)
+                  .join(", ")}`}
+              >
+                Cấp bậc
               </th>
               <th className="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">
                 Đơn hàng cuối
@@ -172,15 +209,21 @@ export function CustomerList({
             </tr>
           </thead>
           <tbody className="bg-gray-800 divide-y divide-gray-700">
-            {sortedCustomers.map((customer) => (
+            {sortedCustomers.map((customer, index) => (
               <tr
                 key={customer.id}
                 role="button"
                 tabIndex={0}
-                className="hover:bg-gray-700 cursor-pointer"
+                className={`cursor-pointer ${
+                  (vnDaysSince(customer.lastOrderDate) ?? 0) >= INACTIVE_DAYS
+                    ? "bg-red-950/40 hover:bg-red-900/40 border-l-2 border-red-500"
+                    : "hover:bg-gray-700"
+                }`}
                 onClick={() => router.push(`/admin/customers/${customer.id}`)}
                 onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && router.push(`/admin/customers/${customer.id}`)}
               >
+                {/* Position in the list as currently sorted and filtered */}
+                <td className="py-4 pl-4 pr-2 text-right text-sm tabular-nums text-gray-400">{index + 1}</td>
                 <td className="px-6 py-4 whitespace-nowrap">
                   <div className="max-w-48">
                     <div className="flex items-center gap-2">
@@ -213,21 +256,18 @@ export function CustomerList({
                         {customer.customerPhones[0].phoneNumber}
                       </div>
                     )}
-                  </div>
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap">
-                  <div className="text-sm text-white max-w-32">
-                    {customer.addresses && customer.addresses.length > 0 ? (
-                      <div className="min-w-0">
-                        <div className="truncate" title={customer.addresses[0].city}>
-                          {customer.addresses[0].city}
-                        </div>
-                        <div className="text-gray-300 text-xs">
-                          {customer.addresses.length} địa chỉ
-                        </div>
-                      </div>
-                    ) : (
-                      <span className="text-gray-300">Chưa có địa chỉ</span>
+                    {messengerUrl(customer.messengerId) && (
+                      <a
+                        href={messengerUrl(customer.messengerId)!}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="inline-flex items-center gap-1 text-sm text-sky-400 hover:underline"
+                        title="Mở link Messenger của khách"
+                      >
+                        <MessageCircle className="size-3.5" />
+                        Messenger
+                      </a>
                     )}
                   </div>
                 </td>
@@ -237,18 +277,51 @@ export function CustomerList({
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap">
                   <div className="text-sm font-medium text-white">
-                    {formatCurrency(customer.totalSpent || 0)}
+                    {formatK(customer.totalSpent || 0)}
                   </div>
                   <div className="text-sm text-gray-300">
                     {customer._count?.orders || 0} đơn
                   </div>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap">
+                  <div className="text-sm font-medium text-white">{customer.productCount ?? 0}</div>
+                  <div className="text-sm text-gray-300">sản phẩm</div>
+                </td>
+                <td className="px-6 py-4 whitespace-nowrap">
+                  <div className="text-sm font-medium text-white">{formatPoints(customer.contributionPoints)}</div>
+                  <div className="text-sm text-gray-300">điểm</div>
+                </td>
+                <td className="px-6 py-4 whitespace-nowrap">
+                  <div className="text-sm font-medium text-white">{formatK(giftValue(customer, thresholds))}</div>
+                </td>
+                <td className="px-6 py-4 whitespace-nowrap">
+                  {(() => {
+                    const tier = customerTier(customer.totalSpent, thresholds);
+                    return (
+                      <span
+                        className={`inline-flex items-center px-2.5 py-1 text-xs font-semibold rounded-full border ${tier.className}`}
+                        title={tier.title}
+                      >
+                        {tier.label}
+                      </span>
+                    );
+                  })()}
+                </td>
+                <td className="px-6 py-4 whitespace-nowrap">
                   {customer.lastOrderDate ? (
-                    <>
-                      <div className="text-sm text-white">{timeAgo(customer.lastOrderDate)}</div>
-                      <div className="text-sm text-gray-400">{formatDate(customer.lastOrderDate)}</div>
-                    </>
+                    // Orders recorded by day are stored at noon, so show the day only, not a clock time
+                    (() => {
+                      const days = vnDaysSince(customer.lastOrderDate) ?? 0;
+                      const quiet = days >= INACTIVE_DAYS;
+                      return (
+                        <div title={quiet ? `Đã ${days} ngày chưa mua` : undefined}>
+                          <div className={`text-sm ${quiet ? "font-semibold text-red-400" : "text-white"}`}>{daysAgoLabel(days)}</div>
+                          <div className={`text-sm ${quiet ? "text-red-400/80" : "text-gray-400"}`}>
+                            {new Date(customer.lastOrderDate).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Ho_Chi_Minh" })}
+                          </div>
+                        </div>
+                      );
+                    })()
                   ) : (
                     <div className="text-sm text-gray-400">Chưa có đơn</div>
                   )}

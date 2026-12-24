@@ -13,6 +13,8 @@ interface ColorWithCount extends Color {
 
 interface ColorFormData {
   name: string;
+  nameEn: string;
+  nameZh: string;
   hexCode: string;
   isActive: boolean;
 }
@@ -78,6 +80,8 @@ export function useColors(): UseColorsReturn {
   const [editingColor, setEditingColor] = useState<Color | null>(null);
   const [formData, setFormData] = useState<ColorFormData>({
     name: "",
+    nameEn: "",
+    nameZh: "",
     hexCode: "#000000",
     isActive: true,
   });
@@ -202,6 +206,8 @@ export function useColors(): UseColorsReturn {
     setEditingColor(color);
     setFormData({
       name: color.name,
+      nameEn: color.nameEn ?? "",
+      nameZh: color.nameZh ?? "",
       hexCode: color.hexCode,
       isActive: color.isActive,
     });
@@ -304,6 +310,8 @@ export function useColors(): UseColorsReturn {
     setEditingColor(null);
     setFormData({
       name: "",
+      nameEn: "",
+      nameZh: "",
       hexCode: "#000000",
       isActive: true,
     });

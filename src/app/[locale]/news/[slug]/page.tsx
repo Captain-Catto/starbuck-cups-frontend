@@ -122,7 +122,7 @@ export default async function NewsDetailPage({
       </script>
 
       <div className="min-h-screen bg-zinc-950 text-white">
-        <div className="container mx-auto max-w-3xl px-4 pt-20 pb-12 md:px-6 md:pt-24">
+        <div className="container mx-auto max-w-3xl px-4 pt-24 pb-12 md:px-6">
           {/* Breadcrumb */}
           <nav className="flex items-center gap-2 text-sm text-gray-500 mb-8">
             <Link href="/" className="hover:text-white transition-colors">Trang chủ</Link>

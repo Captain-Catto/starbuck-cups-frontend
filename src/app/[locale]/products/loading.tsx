@@ -1,7 +1,7 @@
 export default function Loading() {
   return (
     <div className="min-h-screen bg-zinc-950 text-white">
-      <div className="container mx-auto px-4 pt-20 pb-4 md:px-6 lg:px-8 md:pt-24 md:pb-8">
+      <div className="container mx-auto px-4 pt-24 pb-4 md:px-6 lg:px-8 md:pb-8">
         <div className="flex flex-col lg:flex-row gap-8">
           {/* Sidebar skeleton */}
           <div className="lg:w-72 shrink-0 space-y-4">

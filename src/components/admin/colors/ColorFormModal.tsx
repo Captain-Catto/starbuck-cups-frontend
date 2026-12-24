@@ -1,9 +1,12 @@
 ﻿import { X, Check } from "lucide-react";
 import type { Color } from "@/types";
 import { exitWithGhost } from "@/lib/motion";
+import { TranslatedNameFields } from "@/components/admin/TranslatedNameFields";
 
 interface ColorFormData {
   name: string;
+  nameEn: string;
+  nameZh: string;
   hexCode: string;
   isActive: boolean;
 }
@@ -82,6 +85,8 @@ export function ColorFormModal({
                 <p className="mt-1 text-sm text-red-400">{formErrors.name}</p>
               )}
             </div>
+
+            <TranslatedNameFields value={formData} onChange={onFormDataChange} idPrefix="color" />
 
             {/* Color Code */}
             <div>

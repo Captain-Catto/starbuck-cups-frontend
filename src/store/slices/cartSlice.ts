@@ -59,6 +59,15 @@ const cartSlice = createSlice({
       );
     },
 
+    /** Replace cart products with fresh copies (same ids), e.g. in the visitor's current language */
+    refreshCartProducts: (state, action: PayloadAction<{ products: Product[] }>) => {
+      const byId = new Map(action.payload.products.map((p) => [p.id, p]));
+      for (const item of state.items) {
+        const fresh = byId.get(item.product.id);
+        if (fresh) item.product = fresh;
+      }
+    },
+
     clearCart: (state) => {
       state.items = [];
     },
@@ -89,6 +98,7 @@ export const {
   addToCart,
   removeFromCart,
   clearCart,
+  refreshCartProducts,
   clearLocalStorage,
   toggleCart,
   openCart,

@@ -66,6 +66,8 @@ export interface Product {
   isActive: boolean;
   isVip?: boolean; // ✅ NEW FIELD for VIP products
   isFeatured?: boolean; // ✅ NEW FIELD for Featured products
+  /** Độ hot 0–10 from the admin's latest rating (history in product_hot_logs) */
+  hotLevel?: number;
   pinnedAt?: string | null; // Set when an admin pins the product to the top
   createdAt: string;
   updatedAt: string;
@@ -76,6 +78,11 @@ export interface Product {
 }
 
 export interface Category {
+  /** English / Chinese name and description (admin only; public responses already come translated) */
+  nameEn?: string | null;
+  nameZh?: string | null;
+  descriptionEn?: string | null;
+  descriptionZh?: string | null;
   id: string;
   name: string;
   slug: string;
@@ -89,6 +96,8 @@ export interface Category {
 }
 
 export interface Color {
+  nameEn?: string | null;
+  nameZh?: string | null;
   id: string;
   name: string;
   slug: string;
@@ -99,6 +108,8 @@ export interface Color {
 }
 
 export interface Capacity {
+  nameEn?: string | null;
+  nameZh?: string | null;
   id: string;
   name: string;
   slug: string;

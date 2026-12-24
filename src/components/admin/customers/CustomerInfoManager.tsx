@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import {
   User,
   MessageSquare,
+  Phone,
   Shield,
   Calendar,
   Clock,
@@ -14,14 +15,20 @@ import {
 } from "lucide-react";
 import { useAppSelector } from "@/store";
 import { getAdminToken } from "@/lib/admin-token";
+import { ageThisYear, daysToBirthday, formatBirthday, parseBirthday } from "@/lib/birthday";
+import { messengerUrl, zaloUrl } from "@/lib/contactLinks";
 
 interface Customer {
   id: string;
   messengerId?: string | null;
   zaloId?: string | null;
   fullName: string;
+  customerPhones?: Array<{ id: string; phoneNumber: string; isMain?: boolean }>;
   notes?: string | null;
   isVip?: boolean;
+  birthDay?: number | null;
+  birthMonth?: number | null;
+  birthYear?: number | null;
   createdAt: string;
   updatedAt: string;
   createdByAdminId: string;
@@ -40,8 +47,11 @@ interface CustomerFormData {
   fullName: string;
   messengerId: string;
   zaloId: string;
+  phone: string;
   notes: string;
   isVip: boolean;
+  /** "dd/mm" or "dd/mm/yyyy" */
+  birthday: string;
 }
 
 const formatDate = (dateString: string) =>
@@ -53,6 +63,11 @@ const formatDate = (dateString: string) =>
     minute: "2-digit",
   });
 
+/** The phone typed when the customer was added (the main one) */
+const mainPhone = (c: Customer) =>
+  (c.customerPhones?.find((p) => p.isMain) ?? c.customerPhones?.[0])?.phoneNumber ?? "";
+
+const PHONE_ICON = <Phone className="size-5 text-gray-400" />;
 const MESSAGE_ICON = <MessageSquare className="size-5 text-gray-400" />;
 const SHIELD_ICON = <Shield className="size-5 text-gray-400" />;
 const CALENDAR_ICON = <Calendar className="size-5 text-gray-400" />;
@@ -63,17 +78,32 @@ const InfoRow = memo(function InfoRow({
   value,
   label,
   valueClassName = "text-white",
+  href,
 }: {
   icon: ReactNode;
   value: string;
   label: string;
   valueClassName?: string;
+  /** Makes the value a link opening in a new tab (e.g. the customer's Messenger chat) */
+  href?: string | null;
 }) {
   return (
     <div className="flex items-center gap-3">
       {icon}
-      <div>
-        <div className={`text-sm font-medium ${valueClassName}`}>{value}</div>
+      <div className="min-w-0">
+        {href ? (
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block truncate text-sm font-medium text-sky-400 underline-offset-2 hover:underline"
+            title="Mở link"
+          >
+            {value}
+          </a>
+        ) : (
+          <div className={`text-sm font-medium ${valueClassName}`}>{value}</div>
+        )}
         <div className="text-sm text-gray-400">{label}</div>
       </div>
     </div>
@@ -161,7 +191,7 @@ const CustomerEditForm = memo(function CustomerEditForm({
           <div className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-1" htmlFor="customerinfomanager-fullname">
-                Họ và tên *
+                Họ và tên
               </label>
               <input
                 aria-label="Nhập họ và tên"
@@ -171,6 +201,20 @@ const CustomerEditForm = memo(function CustomerEditForm({
                 onChange={(e) => onFieldChange("fullName", e.target.value)}
                 className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white"
                 placeholder="Nhập họ và tên"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-1" htmlFor="customerinfomanager-phone">
+                Số điện thoại
+              </label>
+              <input
+                type="tel"
+                inputMode="tel"
+                id="customerinfomanager-phone"
+                value={formData.phone}
+                onChange={(e) => onFieldChange("phone", e.target.value)}
+                className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white"
+                placeholder="Để trống nếu chưa có"
               />
             </div>
             <div>
@@ -184,7 +228,7 @@ const CustomerEditForm = memo(function CustomerEditForm({
                 value={formData.messengerId}
                 onChange={(e) => onFieldChange("messengerId", e.target.value)}
                 className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white"
-                placeholder="Nhập Messenger ID"
+                placeholder="Link Facebook / Messenger hoặc ID"
               />
             </div>
             <div>
@@ -200,6 +244,24 @@ const CustomerEditForm = memo(function CustomerEditForm({
                 className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white"
                 placeholder="Nhập Zalo ID"
               />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-1" htmlFor="customerinfomanager-birthday">
+                Ngày sinh
+              </label>
+              <input
+                type="text"
+                id="customerinfomanager-birthday"
+                value={formData.birthday}
+                onChange={(e) => onFieldChange("birthday", e.target.value)}
+                className={`w-full px-3 py-2 bg-gray-700 border rounded-lg text-white ${
+                  parseBirthday(formData.birthday) ? "border-gray-600" : "border-red-500"
+                }`}
+                placeholder="27/09 hoặc 27/09/1995"
+              />
+              {!parseBirthday(formData.birthday) && (
+                <p className="mt-1 text-xs text-red-400">Gõ ngày/tháng, ví dụ 27/09 (năm không bắt buộc)</p>
+              )}
             </div>
             <div className="flex items-center gap-2">
               <input
@@ -244,12 +306,27 @@ const ReadOnlyCustomerInfo = memo(function ReadOnlyCustomerInfo({ customer }: { 
       <div>
         <h3 className="text-lg font-semibold text-white mb-4">Thông tin liên hệ</h3>
         <div className="space-y-3">
+          {mainPhone(customer) && <InfoRow icon={PHONE_ICON} value={mainPhone(customer)} label="Số điện thoại" />}
           {customer.messengerId && (
-            <InfoRow icon={MESSAGE_ICON} value={customer.messengerId} label="Messenger ID" />
+            <InfoRow icon={MESSAGE_ICON} value={customer.messengerId} label="Messenger" href={messengerUrl(customer.messengerId)} />
           )}
           {customer.zaloId && (
-            <InfoRow icon={MESSAGE_ICON} value={customer.zaloId} label="Zalo ID" />
+            <InfoRow icon={MESSAGE_ICON} value={customer.zaloId} label="Zalo" href={zaloUrl(customer.zaloId)} />
           )}
+          {/* Always shown so a missing birthday is noticed; "Sửa" (pencil) is where it's typed */}
+          <InfoRow
+            icon={CALENDAR_ICON}
+            value={(() => {
+              if (!formatBirthday(customer)) return "Chưa nhập";
+              const days = daysToBirthday(customer);
+              const soon = days === 0 ? " · 🎂 hôm nay" : days != null && days <= 7 ? ` · 🎂 còn ${days} ngày` : "";
+              const years = ageThisYear(customer);
+              const age = years != null ? ` · ${years} tuổi` : "";
+              return `${formatBirthday(customer)}${age}${soon}`;
+            })()}
+            label="Ngày sinh"
+            valueClassName={formatBirthday(customer) ? "text-white" : "text-gray-500 italic"}
+          />
           <InfoRow
             icon={SHIELD_ICON}
             value={customer.isVip ? "Khách hàng VIP" : "Khách hàng thường"}
@@ -289,8 +366,10 @@ export function CustomerInfoManager({
     fullName: customer.fullName || "",
     messengerId: customer.messengerId || "",
     zaloId: customer.zaloId || "",
+    phone: mainPhone(customer),
     notes: customer.notes || "",
     isVip: customer.isVip || false,
+    birthday: formatBirthday(customer),
   });
 
 
@@ -309,14 +388,21 @@ export function CustomerInfoManager({
       fullName: customer.fullName || "",
       messengerId: customer.messengerId || "",
       zaloId: customer.zaloId || "",
+      phone: mainPhone(customer),
       notes: customer.notes || "",
       isVip: customer.isVip || false,
+      birthday: formatBirthday(customer),
     });
   }, [customer]);
 
   const handleUpdate = useCallback(async () => {
     const token = getAdminToken();
-    if (!token || !formData.fullName.trim()) return;
+    if (!token) return;
+    const birthday = parseBirthday(formData.birthday);
+    if (!birthday) {
+      toast.error("Ngày sinh chưa đúng, gõ dạng 27/09 hoặc 27/09/1995");
+      return;
+    }
     try {
       const response = await fetch(`/api/admin/customers/${customer.id}`, {
         method: "PUT",
@@ -328,8 +414,11 @@ export function CustomerInfoManager({
           fullName: formData.fullName.trim(),
           messengerId: formData.messengerId.trim() || undefined,
           zaloId: formData.zaloId.trim() || undefined,
+          // Sent only when changed; "" removes it
+          ...(formData.phone.trim() !== mainPhone(customer) && { phoneNumber: formData.phone.trim() }),
           notes: formData.notes.trim() || undefined,
           isVip: formData.isVip,
+          ...birthday,
         }),
       });
       const data = await response.json();
@@ -343,7 +432,7 @@ export function CustomerInfoManager({
         error instanceof Error ? error.message : "Có lỗi xảy ra khi cập nhật thông tin khách hàng"
       );
     }
-  }, [formData, customer.id, onCustomerUpdate]);
+  }, [formData, customer, onCustomerUpdate]);
 
   return (
     <div className="bg-gray-800 rounded-lg border border-gray-700 p-6">

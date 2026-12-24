@@ -13,6 +13,9 @@ export interface ProductAnalytics {
   lastClicked?: string;
   lastAddedToCart?: string;
   productSlug?: string;
+  /** Plays of the product's TikTok video (top-video list). */
+  videoPlayCount?: number;
+  lastVideoPlayed?: string;
 }
 
 export interface AnalyticsSummary {
@@ -152,10 +155,12 @@ export const useProductAnalytics = () => {
   };
 };
 
-export const useTopClickedProducts = (
-  limit: number = 10,
-  page: number = 1,
-  enabled: boolean = true
+// Paginated product ranking from one of the admin analytics endpoints.
+const useRankedProducts = (
+  endpoint: "top-clicked" | "top-video",
+  limit: number,
+  page: number,
+  enabled: boolean
 ) => {
   const [{ products, totalPages, loading, error }, dispatch] = useReducer(
     productAnalyticsListReducer,
@@ -184,7 +189,7 @@ export const useTopClickedProducts = (
       dispatch({ type: "FETCH_START" });
 
       const response = await fetch(
-        `/api/analytics/top-clicked?limit=${limit}&page=${page}`,
+        `/api/analytics/${endpoint}?limit=${limit}&page=${page}`,
         {
           method: "GET",
           credentials: "include",
@@ -223,7 +228,7 @@ export const useTopClickedProducts = (
         payload: err instanceof Error ? err.message : "Unknown error occurred",
       });
     }
-  }, [enabled, limit, page, getAuthHeaders]);
+  }, [enabled, endpoint, limit, page, getAuthHeaders]);
 
   useEffect(() => {
     if (!enabled) {
@@ -250,6 +255,13 @@ export const useTopClickedProducts = (
     refetch: fetchTopClicked,
   };
 };
+
+export const useTopClickedProducts = (limit: number = 10, page: number = 1, enabled: boolean = true) =>
+  useRankedProducts("top-clicked", limit, page, enabled);
+
+/** Products whose TikTok video was played the most. */
+export const useTopVideoProducts = (limit: number = 10, page: number = 1, enabled: boolean = true) =>
+  useRankedProducts("top-video", limit, page, enabled);
 
 export const useTopConversionProducts = (
   limit: number = 10,

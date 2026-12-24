@@ -18,6 +18,10 @@ export interface CustomerAdmin {
   createdByAdminId: string;
   lastOrderDate?: string;
   totalSpent?: number;
+  /** Products bought: item quantities over delivered orders */
+  productCount?: number;
+  /** Độ cống hiến: product points over delivered orders (DECIMAL sum, may arrive as a string) */
+  contributionPoints?: number | string;
   customerPhones?: Array<{
     id: string;
     phoneNumber: string;
@@ -96,7 +100,8 @@ export function useAdminCustomers(
   search = "",
   vipStatus = "all",
   dateFrom = "",
-  dateTo = ""
+  dateTo = "",
+  year = ""
 ) {
   const hasToken = useSelector((state: RootState) => Boolean(state.auth.token));
 
@@ -117,11 +122,13 @@ export function useAdminCustomers(
   const fetchCustomers = useCallback(async () => {
     try {
       dispatchState({ type: "FETCH_START" });
-      const params = new URLSearchParams({ page: "1", limit: "50" });
+      // One page with everyone: the list is sorted and numbered (STT) in the browser, so it needs all customers
+      const params = new URLSearchParams({ page: "1", limit: "1000" });
       if (search) params.set("search", search);
       if (vipStatus !== "all") params.set("vipStatus", vipStatus);
       if (dateFrom) params.set("dateFrom", dateFrom);
       if (dateTo) params.set("dateTo", dateTo);
+      if (year) params.set("year", year);
 
       const response = await fetch(`/api/admin/customers?${params}`, {
         headers: getAuthHeaders(),
@@ -142,7 +149,7 @@ export function useAdminCustomers(
       toast.error("Lỗi khi tải danh sách khách hàng");
       dispatchState({ type: "FETCH_ERROR" });
     }
-  }, [getAuthHeaders, search, vipStatus, dateFrom, dateTo]);
+  }, [getAuthHeaders, search, vipStatus, dateFrom, dateTo, year]);
 
   const handleDelete = (customer: CustomerAdmin) => {
     setConfirmModal({ show: true, customer, action: "delete" });

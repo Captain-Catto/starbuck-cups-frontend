@@ -117,39 +117,43 @@ export function AddressManager({ customerId }: AddressManagerProps) {
               )}
             </div>
           ))}
-
-          {/* Add New Address Form */}
-          {isAdding && (
-            <AddressForm
-              formData={formData}
-              onChangeField={handleFieldChange}
-              errors={errors}
-              handleSave={handleSave}
-              handleCancel={handleCancel}
-              title="Thêm địa chỉ mới"
-              saveButtonLabel="Lưu địa chỉ"
-            />
-          )}
-
-          {/* Add Button */}
-          {!isAdding && !editingId && !isEditing && (
-            <button
-              type="button"
-              onClick={handleStartAdd}
-              className="w-full p-4 border-2 border-dashed border-gray-600 rounded-lg text-gray-400 hover:border-gray-500 hover:text-gray-300 transition-colors cursor-pointer"
-            >
-              <div className="flex items-center justify-center gap-2">
-                <Plus className="size-5" />
-                <span>Thêm địa chỉ mới</span>
-              </div>
-            </button>
-          )}
         </div>
       ) : (
-        <div className="text-gray-400 text-center py-8">
-          Chưa có địa chỉ nào được thêm
-        </div>
+        !isAdding && (
+          <div className="text-gray-400 text-center py-8">
+            Chưa có địa chỉ nào được thêm
+          </div>
+        )
       )}
+
+      <div className={addresses.length > 0 ? "mt-3" : ""}>
+        {/* Add New Address Form */}
+        {isAdding && (
+          <AddressForm
+            formData={formData}
+            onChangeField={handleFieldChange}
+            errors={errors}
+            handleSave={handleSave}
+            handleCancel={handleCancel}
+            title="Thêm địa chỉ mới"
+            saveButtonLabel="Lưu địa chỉ"
+          />
+        )}
+
+        {/* Add Button */}
+        {!isAdding && !editingId && !isEditing && (
+          <button
+            type="button"
+            onClick={handleStartAdd}
+            className="w-full p-4 border-2 border-dashed border-gray-600 rounded-lg text-gray-400 hover:border-gray-500 hover:text-gray-300 transition-colors cursor-pointer"
+          >
+            <div className="flex items-center justify-center gap-2">
+              <Plus className="size-5" />
+              <span>Thêm địa chỉ mới</span>
+            </div>
+          </button>
+        )}
+      </div>
 
       {/* Delete Confirmation Modal */}
       {deleteConfirm.show && (

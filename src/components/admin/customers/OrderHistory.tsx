@@ -1,14 +1,29 @@
 "use client";
 
-import { useReducer, useEffect, useCallback, useRef, useState } from "react";
+import OptimizedImage from "@/components/OptimizedImage";
+import { Fragment, useReducer, useEffect, useCallback, useRef, useState } from "react";
 import { useAppSelector } from "@/store";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Package, MapPin, Calendar, DollarSign } from "lucide-react";
+import Link from "next/link";
+import { ChevronRight, Copy, Pencil } from "lucide-react";
 import { Pagination } from "@/components/ui/Pagination";
 import { getAdminToken } from "@/lib/admin-token";
+import { formatPoints } from "@/lib/customerTier";
+import { getFirstProductImage } from "@/lib/utils/image";
+import { formatK, toThousands } from "@/lib/revenueFormula";
+import { useRole } from "@/hooks/useRole";
+import { PERMISSIONS } from "@/lib/permissions";
+import { AddPurchaseForm, addressLabel, type EditablePurchase } from "./AddPurchaseForm";
 
 interface ProductSnapshot {
+  id?: string;
   unitPrice?: number;
+  /** Line total, when recorded from the customer page */
+  totalPrice?: number;
+  /** Doanh số as typed there, in nghìn đ ("1310-25+900") */
+  revenueFormula?: string;
+  /** Giảm giá / hỗ trợ on the line, VND */
+  discount?: number;
   price?: number;
   name: string;
   capacity?: {
@@ -19,10 +34,16 @@ interface ProductSnapshot {
 interface OrderItem {
   id: string;
   quantity: number;
+  /** Độ cống hiến per unit when ordered (DECIMAL, arrives as a string) */
+  contributionPoints?: number | string;
   productSnapshot: ProductSnapshot;
   product: {
+    id: string;
     name: string;
     slug: string;
+    unitPrice?: number | string;
+    contributionPoints?: number | string;
+    productImages?: { url: string; order: number }[];
     capacity: {
       name: string;
     };
@@ -30,6 +51,10 @@ interface OrderItem {
 }
 
 interface DeliveryAddress {
+  addressId?: string;
+  recipientName?: string | null;
+  recipientPhone?: string | null;
+  note?: string | null;
   addressLine?: string;
   address?: string;
   district?: string;
@@ -68,6 +93,8 @@ interface OrderHistoryData {
 interface OrderHistoryProps {
   customerId: string;
   itemsPerPage?: number;
+  /** Called after a purchase is edited or deleted, so the stats above can refresh */
+  onChanged?: () => void;
 }
 
 interface OrderState {
@@ -119,60 +146,71 @@ function orderReducer(state: OrderState, action: OrderAction): OrderState {
   }
 }
 
-const viCurrencyFormatter = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" });
-const formatCurrency = (amount: number) => viCurrencyFormatter.format(amount);
+// Money in nghìn đồng, like the spreadsheet ("1.285")
+const formatCurrency = (amount: number) => formatK(amount);
 
-const formatDate = (dateString: string) => {
-  return new Date(dateString).toLocaleDateString("vi-VN", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-};
+const formatDay = (dateString: string) =>
+  new Date(dateString).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Ho_Chi_Minh" });
 
-const getStatusColor = (status: string) => {
-  switch (status?.toUpperCase()) {
-    case "PENDING":
-      return "bg-yellow-100 text-yellow-800";
-    case "PROCESSING":
-      return "bg-blue-100 text-blue-800";
-    case "SHIPPED":
-      return "bg-purple-100 text-purple-800";
-    case "DELIVERED":
-      return "bg-green-100 text-green-800";
-    case "CANCELLED":
-      return "bg-red-100 text-red-800";
-    default:
-      return "bg-gray-100 text-gray-800";
-  }
-};
+// Same table look as the customers list
+const TH = "px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-white";
+const TD = "px-6 py-4 align-middle";
 
-const getStatusText = (status: string) => {
-  switch (status?.toUpperCase()) {
-    case "PENDING":
-      return "Chờ xử lý";
-    case "PROCESSING":
-      return "Đang xử lý";
-    case "CONFIRMED":
-      return "Đã xác nhận";
-    case "SHIPPED":
-      return "Đã giao vận";
-    case "DELIVERED":
-      return "Đã giao";
-    case "CANCELLED":
-      return "Đã hủy";
-    default:
-      return status;
-  }
-};
+/** Note the backend puts on purchases recorded without one */
+const DEFAULT_MANUAL_NOTE = "Nhập tay từ trang khách hàng";
+
+/** Purchases recorded from the customer page (MUA…) are edited here; other orders in the Orders page. */
+const isManual = (order: Order) => Boolean(order.orderNumber?.startsWith("MUA"));
+
+function toEditable(order: Order): EditablePurchase {
+  return {
+    orderId: order.id,
+    orderNumber: order.orderNumber,
+    // The Vietnam day the purchase is dated
+    date: new Date(Date.parse(order.createdAt) + 7 * 3600_000).toISOString().slice(0, 10),
+    notes: order.notes && order.notes !== DEFAULT_MANUAL_NOTE ? order.notes : "",
+    address: order.deliveryAddress ?? null,
+    lines: order.items.map((item) => {
+      const quantity = Number(item.quantity) || 1;
+      const snap = item.productSnapshot ?? ({} as ProductSnapshot);
+      const total = Number(snap.totalPrice ?? (Number(snap.unitPrice) || 0) * quantity) || 0;
+      return {
+        product: {
+          // No product on a doanh số-only line: id stays empty and the name is its label
+          id: item.product?.id ?? snap.id ?? "",
+          name: item.product?.name ?? snap.name,
+          unitPrice: item.product?.unitPrice,
+          contributionPoints: item.product?.contributionPoints,
+          productImages: item.product?.productImages,
+        },
+        quantity,
+        formula: snap.revenueFormula || toThousands(total),
+        points: Number(item.contributionPoints ?? 1) || 0,
+      };
+    }),
+  };
+}
 
 export function OrderHistory({
   customerId,
   itemsPerPage = 5,
+  onChanged,
 }: OrderHistoryProps) {
   const [state, dispatch] = useReducer(orderReducer, initialOrderState);
+  const { can } = useRole();
+  const canManage = can(PERMISSIONS.CUSTOMERS_MANAGE);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  // Order being copied into a new purchase (form opens under that row)
+  const [copyingId, setCopyingId] = useState<string | null>(null);
+  // Orders whose detail (each product's doanh số, công thức, giảm, điểm, ghi chú) is open
+  const [openIds, setOpenIds] = useState<Set<string>>(() => new Set());
+  const toggleOpen = (id: string) =>
+    setOpenIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   const { data, loading, error } = state;
 
   const currentPageRef = useRef(1);
@@ -218,7 +256,27 @@ export function OrderHistory({
         }
 
         const result = await response.json();
-        dispatch({ type: "FETCH_SUCCESS", payload: result.data });
+        // product_snapshot and delivery_address are text columns, so the API can send them as JSON strings
+        const payload = result.data as OrderHistoryData;
+        for (const order of payload?.items ?? []) {
+          if (typeof order.deliveryAddress === "string") {
+            try {
+              order.deliveryAddress = JSON.parse(order.deliveryAddress) ?? undefined;
+            } catch {
+              order.deliveryAddress = undefined;
+            }
+          }
+          for (const item of order.items ?? []) {
+            if (typeof item.productSnapshot === "string") {
+              try {
+                item.productSnapshot = JSON.parse(item.productSnapshot);
+              } catch {
+                item.productSnapshot = { name: "" };
+              }
+            }
+          }
+        }
+        dispatch({ type: "FETCH_SUCCESS", payload });
       } catch (err) {
         dispatch({
           type: "FETCH_ERROR",
@@ -299,120 +357,229 @@ export function OrderHistory({
     );
   }
 
+  const editingOrder = editingId ? data.items.find((o) => o.id === editingId) : undefined;
+
   return (
     <Card>
       <CardHeader>
         <CardTitle>Lịch sử đơn hàng</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {data.items.map((order) => (
-            <div
-              key={order.id}
-              className="p-3 rounded-lg bg-gray-800 hover:bg-gray-700 transition-colors border border-gray-700"
-            >
-              {/* Order Header */}
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-x-2">
-                  <Package className="size-4 text-gray-400" />
-                  <div>
-                    <div className="font-medium text-white text-sm">
-                      #{order.orderNumber || order.id.substring(0, 8)}
-                    </div>
-                    <div className="text-xs text-gray-400 flex items-center gap-x-1">
-                      <Calendar className="size-3" />
-                      <span>{formatDate(order.createdAt)}</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <span
-                    className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(
-                      order.status
-                    )}`}
-                  >
-                    {getStatusText(order.status)}
-                  </span>
-                </div>
-              </div>
+        {/* One row per order; columns in the same order as the stats card: Doanh số, SL SP, Độ CH */}
+        <div className="overflow-x-auto rounded-lg border border-gray-700">
+          <table className="min-w-full divide-y divide-gray-700">
+            <thead className="bg-gray-700">
+              <tr>
+                <th className={TH}>Ngày</th>
+                <th className={TH}>Sản phẩm</th>
+                <th className={TH}>Doanh số</th>
+                <th className={TH}>Số lượng SP</th>
+                <th className={TH}>Độ CH</th>
+                {canManage && <th className={`${TH} text-right`}>Hành động</th>}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-700 bg-gray-800">
+              {data.items.map((order) => {
+                const qty = order.items.reduce((n, i) => n + (Number(i.quantity) || 0), 0);
+                const points = order.items.reduce(
+                  (n, i) => n + (Number(i.contributionPoints ?? 1) || 0) * (Number(i.quantity) || 0),
+                  0
+                );
+                const discount = order.items.reduce((n, i) => n + (Number(i.productSnapshot?.discount) || 0), 0);
+                const manual = isManual(order);
+                const note = order.notes && order.notes !== DEFAULT_MANUAL_NOTE ? order.notes : "";
 
-              {/* Order Items */}
-              <div className="space-y-1 mb-2">
-                {order.items.map((item) => {
-                  const unitPrice =
-                    item.productSnapshot?.unitPrice ||
-                    item.productSnapshot?.price ||
-                    0;
-                  const subtotal = unitPrice * item.quantity;
+                if (order.id === editingId && editingOrder) {
                   return (
-                    <div
-                      key={item.id}
-                      className="flex justify-between items-center text-xs"
-                    >
-                      <div className="text-gray-300">
-                        <span className="font-medium">{item.product.name}</span>
-                        {item.product.capacity && (
-                          <span className="text-gray-500 ml-1">
-                            ({item.product.capacity.name})
-                          </span>
-                        )}
-                        <span className="text-gray-500 ml-1">
-                          x{item.quantity}
-                        </span>
-                      </div>
-                      <div className="text-white font-medium text-xs">
-                        {formatCurrency(subtotal)}
-                      </div>
-                    </div>
+                    <tr key={order.id}>
+                      <td colSpan={canManage ? 6 : 5} className="p-3">
+                        <AddPurchaseForm
+                          customerId={customerId}
+                          editing={toEditable(editingOrder)}
+                          onClose={() => setEditingId(null)}
+                          onAdded={() => {
+                            fetchOrders(currentPageRef.current);
+                            onChanged?.();
+                          }}
+                        />
+                      </td>
+                    </tr>
                   );
-                })}
-              </div>
+                }
 
-              {/* Delivery Address */}
-              {order.deliveryAddress && (
-                <div className="flex items-start gap-x-1 mb-2 text-xs text-gray-400">
-                  <MapPin className="size-3 mt-0.5 flex-shrink-0" />
-                  <div className="truncate">
-                    <div className="truncate">
-                      {order.deliveryAddress.addressLine ||
-                        order.deliveryAddress.address}
-                    </div>
-                    {order.deliveryAddress.district &&
-                      order.deliveryAddress.city && (
-                        <div className="truncate">
-                          {[
-                            order.deliveryAddress.district,
-                            order.deliveryAddress.city,
-                          ]
-                            .filter(Boolean)
-                            .join(", ")}
-                        </div>
-                      )}
-                  </div>
-                </div>
-              )}
-
-              {/* Order Total */}
-              <div className="flex items-center justify-between pt-2 border-t border-gray-600">
-                <div className="flex items-center gap-x-1 text-xs text-gray-400">
-                  <DollarSign className="size-3" />
-                  <span>Tổng:</span>
-                </div>
-                <div className="font-bold text-green-400 text-sm">
-                  {formatCurrency(order.totalAmount)}
-                </div>
-              </div>
-
-              {/* Notes */}
-              {order.notes && (
-                <div className="mt-2 pt-2 border-t border-gray-600">
-                  <div className="text-xs text-gray-400">
-                    <strong>Ghi chú:</strong> {order.notes}
-                  </div>
-                </div>
-              )}
-            </div>
-          ))}
+                const isOpen = openIds.has(order.id);
+                return (
+                  <Fragment key={order.id}>
+                  <tr
+                    className={`cursor-pointer hover:bg-gray-700 ${isOpen ? "bg-gray-700/60" : ""}`}
+                    onClick={() => toggleOpen(order.id)}
+                    title={isOpen ? "Bấm để thu gọn" : "Bấm để xem chi tiết"}
+                  >
+                    <td className={`${TD} whitespace-nowrap`}>
+                      <div className="flex items-center gap-1 text-sm font-medium text-white">
+                        <ChevronRight className={`size-4 text-gray-400 transition-transform ${isOpen ? "rotate-90" : ""}`} />
+                        {formatDay(order.createdAt)}
+                      </div>
+                      <div className="text-sm text-gray-400">#{order.orderNumber || order.id.substring(0, 8)}</div>
+                    </td>
+                    <td className={`${TD} text-sm`}>
+                      <div className="space-y-1">
+                        {order.items.map((item) => {
+                          const name = item.product?.name || item.productSnapshot?.name || "Sản phẩm";
+                          const image = getFirstProductImage(item.product?.productImages);
+                          const q = Number(item.quantity) || 0;
+                          return (
+                            <div key={item.id} className="flex items-center gap-2">
+                              {image ? (
+                                              <OptimizedImage src={image.url} alt="" width={32} height={32} className="size-8 shrink-0 rounded object-cover" />
+                              ) : (
+                                <div className="size-8 shrink-0 rounded bg-gray-700" />
+                              )}
+                              <div className="min-w-0">
+                                <div className="line-clamp-1 text-gray-200" title={name}>
+                                  {name}
+                                  {q > 1 && <span className="ml-1 text-gray-400">×{q}</span>}
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </td>
+                    <td className={`${TD} whitespace-nowrap`}>
+                      <div className="text-sm font-medium text-white">{formatCurrency(Number(order.totalAmount) || 0)}</div>
+                    </td>
+                    <td className={`${TD} whitespace-nowrap`}>
+                      <div className="text-sm font-medium text-white">{qty}</div>
+                    </td>
+                    <td className={`${TD} whitespace-nowrap`}>
+                      <div className="text-sm font-medium text-white">{formatPoints(points)}</div>
+                    </td>
+                    {canManage && (
+                      <td className={`${TD} whitespace-nowrap text-right`}>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setEditingId(null);
+                            setCopyingId(order.id);
+                          }}
+                          className="mr-2 inline-flex items-center gap-1 rounded-md border border-gray-600 px-2 py-1 text-xs text-gray-200 hover:bg-gray-700"
+                          title="Tạo đơn mới với cùng sản phẩm, số lượng, doanh số (ngày hôm nay)"
+                        >
+                          <Copy className="size-3.5" />
+                          Nhân bản
+                        </button>
+                        {manual ? (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setCopyingId(null);
+                              setEditingId(order.id);
+                            }}
+                            className="inline-flex items-center gap-1 rounded-md border border-gray-600 px-2 py-1 text-xs text-gray-200 hover:bg-gray-700"
+                          >
+                            <Pencil className="size-3.5" />
+                            Sửa
+                          </button>
+                        ) : (
+                          <Link
+                            href={`/admin/orders/${order.id}`}
+                            onClick={(e) => e.stopPropagation()}
+                            className="inline-flex items-center gap-1 rounded-md border border-gray-600 px-2 py-1 text-xs text-gray-200 hover:bg-gray-700"
+                            title="Đơn tạo từ trang Đơn hàng, sửa ở đó"
+                          >
+                            <Pencil className="size-3.5" />
+                            Sửa
+                          </Link>
+                        )}
+                      </td>
+                    )}
+                  </tr>
+                  {copyingId === order.id && (
+                    <tr>
+                      <td colSpan={canManage ? 6 : 5} className="p-3">
+                        <AddPurchaseForm
+                          customerId={customerId}
+                          copyFrom={toEditable(order)}
+                          onClose={() => setCopyingId(null)}
+                          onAdded={() => {
+                            // The new order is dated today, so it shows on the first page
+                            currentPageRef.current = 1;
+                            fetchOrders(1);
+                            onChanged?.();
+                          }}
+                        />
+                      </td>
+                    </tr>
+                  )}
+                  {isOpen && (
+                    <tr className="bg-gray-900/40">
+                      <td colSpan={canManage ? 6 : 5} className="px-6 py-3">
+                        {/* Detail: each product with its doanh số, how it was typed, giảm and điểm. Narrow product
+                            column and roomy number columns, so the numbers sit next to the name instead of far right. */}
+                        <table className="text-sm">
+                          <thead className="whitespace-nowrap text-left text-xs text-gray-400">
+                            <tr>
+                              <th className="py-1 pr-6 font-medium">Sản phẩm</th>
+                              <th className="px-4 py-1 text-right font-medium">SL</th>
+                              <th className="px-4 py-1 text-right font-medium">Doanh số</th>
+                              <th className="px-4 py-1 font-medium">Công thức (nghìn đ)</th>
+                              <th className="px-4 py-1 text-right font-medium">Giảm / hỗ trợ</th>
+                              <th className="px-4 py-1 text-right font-medium">Độ CH</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {order.items.map((item) => {
+                              const q = Number(item.quantity) || 0;
+                              const snap = item.productSnapshot;
+                              const lineTotal = Number(snap?.totalPrice ?? (Number(snap?.unitPrice || snap?.price) || 0) * q) || 0;
+                              const lineDiscount = Number(snap?.discount) || 0;
+                              return (
+                                <tr key={item.id} className="border-t border-gray-700/60">
+                                  <td className="py-1.5 pr-6 text-gray-200">
+                                    <div className="max-w-md truncate" title={item.product?.name || snap?.name}>
+                                      {item.product?.name || snap?.name || "Sản phẩm"}
+                                    </div>
+                                  </td>
+                                  <td className="px-4 py-1.5 text-right text-gray-200">{q}</td>
+                                  <td className="whitespace-nowrap px-4 py-1.5 text-right text-white">{formatCurrency(lineTotal)}</td>
+                                  <td className="whitespace-nowrap px-4 py-1.5 font-mono font-semibold text-white">
+                                    {snap?.revenueFormula || "—"}
+                                  </td>
+                                  <td className="whitespace-nowrap px-4 py-1.5 text-right text-amber-300">
+                                    {lineDiscount > 0 ? formatCurrency(lineDiscount) : "—"}
+                                  </td>
+                                  <td className="px-4 py-1.5 text-right text-gray-200">
+                                    {formatPoints((Number(item.contributionPoints ?? 1) || 0) * q)}
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                        {discount > 0 && (
+                          <div className="mt-2 text-sm text-amber-300">Đơn này giảm / hỗ trợ khách: {formatCurrency(discount)}</div>
+                        )}
+                        {order.deliveryAddress && (order.deliveryAddress.addressLine || order.deliveryAddress.address) && (
+                          <div className="mt-1 text-sm text-gray-300">
+                            Địa chỉ:{" "}
+                            {addressLabel({
+                              ...order.deliveryAddress,
+                              addressLine: order.deliveryAddress.addressLine || order.deliveryAddress.address,
+                            })}
+                          </div>
+                        )}
+                        {note && <div className="mt-1 text-sm text-gray-400">Ghi chú: {note}</div>}
+                      </td>
+                    </tr>
+                  )}
+                  </Fragment>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
 
         {/* Pagination */}

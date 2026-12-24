@@ -5,8 +5,6 @@ import { getAdminForwardHeaders, handleAdminBackendResponse } from "@/lib/admin-
 function validateAddressBody(body: unknown): string | null {
   if (!body || typeof body !== "object" || Array.isArray(body)) return "Dữ liệu không hợp lệ";
   const b = body as Record<string, unknown>;
-  if (!b.addressLine || typeof b.addressLine !== "string" || !b.addressLine.trim()) return "Địa chỉ là bắt buộc";
-  if (!b.city || typeof b.city !== "string" || !b.city.trim()) return "Thành phố là bắt buộc";
   return null;
 }
 

@@ -5,6 +5,7 @@ import { Link } from "@/i18n/routing";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { ArrowRight } from "lucide-react";
+import { GiftIcon } from "@/components/ui/GiftIcon";
 
 // Dynamic import toàn bộ Swiper bundle
 const SwiperCarousel = dynamic(() => import("./SwiperCarousel"), {
@@ -148,6 +149,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
               href={bannerData.buttonLink}
               className="inline-flex items-center gap-2 bg-white text-black px-6 py-3 rounded-full font-medium hover:bg-zinc-100 hover:shadow-[0_0_24px_rgba(255,255,255,0.25)] active:scale-[0.97] transition-all duration-300 w-fit text-sm md:text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-900"
             >
+              <GiftIcon className="size-5 md:size-6 -my-1 shrink-0" />
               {bannerData.buttonText}
               <ArrowRight className="size-4 md:size-5" />
             </Link>

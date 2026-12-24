@@ -8,9 +8,11 @@ interface Props {
   children: React.ReactNode;
 }
 
-async function getCategory(slug: string): Promise<Category | null> {
+async function getCategory(slug: string, locale: string): Promise<Category | null> {
   try {
-    const response = await fetch(getApiUrl(`categories/public/${slug}`), {
+    // Same URL as the page's fetch (listing-data getCategory) so request memoization dedupes them
+    const path = locale === "vi" ? `categories/public/${slug}` : `categories/public/${slug}?locale=${encodeURIComponent(locale)}`;
+    const response = await fetch(getApiUrl(path), {
       // Same options as the page's fetch so request memoization dedupes them
       next: { revalidate: 3600, tags: ["categories"] },
     });
@@ -25,7 +27,7 @@ async function getCategory(slug: string): Promise<Category | null> {
 export default async function CategoryLayout({ children, params }: Props) {
   const { slug, locale } = await params;
   const [category, tCommon] = await Promise.all([
-    getCategory(slug),
+    getCategory(slug, locale),
     getTranslations({ locale, namespace: "common" }),
   ]);
 

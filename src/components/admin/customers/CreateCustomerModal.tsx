@@ -116,12 +116,11 @@ function CustomerInfoFields({
             className="block text-sm font-medium text-gray-700 mb-2"
             htmlFor="createcustomermodal-nh-p-h-v-t-n"
           >
-            Họ và tên <span className="text-red-500">*</span>
+            Họ và tên
           </label>
           <input
             aria-label="Nhập họ và tên"
             type="text"
-            required
             value={customerData.fullName}
             onChange={(e) => onFieldChange("fullName", e.target.value)}
             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
@@ -135,12 +134,11 @@ function CustomerInfoFields({
             className="block text-sm font-medium text-gray-700 mb-2"
             htmlFor="createcustomermodal-nh-p-s-i-n-tho-i"
           >
-            Số điện thoại <span className="text-red-500">*</span>
+            Số điện thoại
           </label>
           <input
             aria-label="Nhập số điện thoại"
             type="tel"
-            required
             value={customerData.phone}
             onChange={(e) => onFieldChange("phone", e.target.value)}
             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
@@ -196,54 +194,16 @@ function AddressInfoFields({
             className="block text-sm font-medium text-gray-700 mb-2"
             htmlFor="createcustomermodal-s-nh-t-n-ng-ph-ng-x"
           >
-            Địa chỉ chi tiết <span className="text-red-500">*</span>
+            Địa chỉ chi tiết
           </label>
           <input
             aria-label="Số nhà, tên đường, phường/xã..."
             type="text"
-            required
             value={address.addressLine}
             onChange={(e) => onAddressChange("addressLine", e.target.value)}
             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
             placeholder="Số nhà, tên đường, phường/xã..."
             id="createcustomermodal-s-nh-t-n-ng-ph-ng-x"
-          />
-        </div>
-
-        <div>
-          <label
-            className="block text-sm font-medium text-gray-700 mb-2"
-            htmlFor="createcustomermodal-qu-n-huy-n"
-          >
-            Quận/Huyện
-          </label>
-          <input
-            aria-label="Quận/Huyện"
-            type="text"
-            value={address.district}
-            onChange={(e) => onAddressChange("district", e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
-            placeholder="Quận/Huyện"
-            id="createcustomermodal-qu-n-huy-n"
-          />
-        </div>
-
-        <div>
-          <label
-            className="block text-sm font-medium text-gray-700 mb-2"
-            htmlFor="createcustomermodal-t-nh-th-nh-ph"
-          >
-            Tỉnh/Thành phố <span className="text-red-500">*</span>
-          </label>
-          <input
-            aria-label="Tỉnh/Thành phố"
-            type="text"
-            required
-            value={address.city}
-            onChange={(e) => onAddressChange("city", e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
-            placeholder="Tỉnh/Thành phố"
-            id="createcustomermodal-t-nh-th-nh-ph"
           />
         </div>
 
@@ -328,21 +288,6 @@ export default function CreateCustomerModal({
   const handleSubmit = async (event?: FormEvent) => {
     event?.preventDefault();
 
-    if (
-      !customerData.fullName ||
-      !customerData.phone ||
-      !customerData.address.addressLine ||
-      !customerData.address.city
-    ) {
-      toast.error("Vui lòng điền đầy đủ thông tin bắt buộc");
-      return;
-    }
-
-    if (!customerData.messengerId && !customerData.zaloId) {
-      toast.error("Vui lòng điền ít nhất một trong Messenger ID hoặc Zalo ID");
-      return;
-    }
-
     setLoading(true);
 
     try {
@@ -354,8 +299,8 @@ export default function CreateCustomerModal({
         notes: customerData.notes || undefined,
         address: {
           addressLine: customerData.address.addressLine,
-          district: customerData.address.district || undefined,
-          city: customerData.address.city,
+          // Phường/quận/tỉnh are no longer asked for: the whole address goes in addressLine
+          city: "",
           postalCode: customerData.address.postalCode || undefined,
           isDefault: true,
         },

@@ -31,6 +31,7 @@ export async function getProductsListingMetadata(
     description: t("productsPageDescription"),
     keywords: t("siteKeywords"),
     locale,
+    shortTitle: true,
     openGraph: {
       title: `${title} | ${t("siteTitle")}`,
       description: t("productsPageDescription"),
@@ -64,9 +65,9 @@ export default async function ProductsListingPage({
     getListingProducts({ locale, page }),
     getTranslations({ locale, namespace: "seo" }),
     getTranslations({ locale, namespace: "common" }),
-    getFilterCategories(),
-    getFilterColors(),
-    getFilterCapacities(),
+    getFilterCategories(locale),
+    getFilterColors(locale),
+    getFilterCapacities(locale),
   ]);
 
   // A page past the end has nothing of its own to show.

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, SlidersHorizontal } from "lucide-react";
+import { Search, SlidersHorizontal, Pin, Flame } from "lucide-react";
 import type { Color, Capacity, Category } from "@/types";
 
 interface ProductFilters {
@@ -8,10 +8,25 @@ interface ProductFilters {
   color: string;
   minCapacity: string;
   maxCapacity: string;
-  status: "all" | "active" | "inactive" | "low_stock" | "pinned";
+  status: "all" | "active" | "inactive" | "low_stock" | "pinned" | "featured";
   sortBy: string;
   sortOrder: "asc" | "desc";
 }
+
+const QUICK_FILTERS = [
+  {
+    value: "pinned",
+    label: "Đã ghim",
+    Icon: Pin,
+    activeClass: "border-yellow-400 bg-yellow-400/15 text-yellow-300",
+  },
+  {
+    value: "featured",
+    label: "Hot",
+    Icon: Flame,
+    activeClass: "border-orange-500 bg-orange-500/15 text-orange-300",
+  },
+] as const;
 
 interface ProductsFiltersProps {
   filters: ProductFilters;
@@ -52,6 +67,28 @@ export function ProductsFilters({
               onChange={(e) => onFilterChange("search", e.target.value)}
               className="w-full pl-10 pr-4 py-3 sm:py-2.5 border border-gray-600 rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-gray-500 bg-gray-700 text-white placeholder-gray-400"
             />
+          </div>
+          {/* Quick filters, always visible (phones too): one tap instead of the status menu. */}
+          <div className="flex flex-wrap gap-2">
+            {QUICK_FILTERS.map(({ value, label, Icon, activeClass }) => {
+              const active = filters.status === value;
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => onFilterChange("status", active ? "all" : value)}
+                  className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors ${
+                    active
+                      ? activeClass
+                      : "border-gray-600 bg-gray-700 text-gray-200 hover:border-gray-400 hover:text-white"
+                  }`}
+                >
+                  <Icon className="size-4" aria-hidden="true" />
+                  {label}
+                </button>
+              );
+            })}
           </div>
           <button
             type="button"
@@ -167,6 +204,7 @@ export function ProductsFilters({
             <option value="inactive">Không hoạt động</option>
             <option value="low_stock">Sắp hết hàng</option>
             <option value="pinned">Đã ghim</option>
+            <option value="featured">Hot</option>
           </select>
 
           {/* Sort Filter */}
@@ -189,6 +227,8 @@ export function ProductsFilters({
             <option value="stockQuantity-asc">Tồn kho ít → nhiều</option>
             <option value="updatedAt-desc">Cập nhật mới nhất</option>
             <option value="updatedAt-asc">Cập nhật cũ nhất</option>
+            <option value="hotLevel-desc">Độ hot cao → thấp</option>
+            <option value="hotLevel-asc">Độ hot thấp → cao</option>
           </select>
         </div>
         </div>

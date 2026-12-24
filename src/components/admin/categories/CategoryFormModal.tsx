@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { TranslatedNameFields } from "@/components/admin/TranslatedNameFields";
 import { X } from "lucide-react";
 import type { Category } from "@/types";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
@@ -15,6 +16,10 @@ const RichTextEditor = dynamic(() => import("@/components/ui/RichTextEditor"), {
 interface CategoryFormData {
   name: string;
   description: string;
+  nameEn: string;
+  nameZh: string;
+  descriptionEn: string;
+  descriptionZh: string;
   isActive: boolean;
 }
 
@@ -104,6 +109,34 @@ export function CategoryFormModal({
                 </p>
               )}
             </div>
+
+            {/* English / Chinese: optional, empty shows the Vietnamese text */}
+            <details className="rounded-lg border border-gray-700 bg-gray-900/30 p-3" open={Boolean(formData.nameEn || formData.nameZh)}>
+              <summary className="cursor-pointer text-sm font-medium text-white">
+                Bản dịch tiếng Anh / tiếng Trung
+              </summary>
+              <div className="mt-3 space-y-4">
+                <TranslatedNameFields value={formData} onChange={onFormDataChange} idPrefix="category" />
+                <div>
+                  <span className="block text-sm font-medium text-white mb-1">Mô tả tiếng Anh (EN)</span>
+                  <RichTextEditor
+                    value={formData.descriptionEn || ""}
+                    onChange={(html) => onFormDataChange({ ...formData, descriptionEn: html })}
+                    placeholder="Để trống = dùng mô tả tiếng Việt"
+                    height={160}
+                  />
+                </div>
+                <div>
+                  <span className="block text-sm font-medium text-white mb-1">Mô tả tiếng Trung (ZH)</span>
+                  <RichTextEditor
+                    value={formData.descriptionZh || ""}
+                    onChange={(html) => onFormDataChange({ ...formData, descriptionZh: html })}
+                    placeholder="Để trống = dùng mô tả tiếng Việt"
+                    height={160}
+                  />
+                </div>
+              </div>
+            </details>
 
             {/* Active Status */}
             <div className="flex items-center">

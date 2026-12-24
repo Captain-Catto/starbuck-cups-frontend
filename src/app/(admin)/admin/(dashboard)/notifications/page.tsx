@@ -40,7 +40,9 @@ export default function NotificationsPage() {
       message: notification.message,
       type: (notification.type === "consultation"
         ? "message"
-        : notification.type) as "order" | "system" | "message" | "warning",
+        : notification.type === "birthday"
+          ? "system"
+          : notification.type) as "order" | "system" | "message" | "warning",
       read: notification.read || false,
       createdAt: notification.timestamp,
       orderId: orderId,

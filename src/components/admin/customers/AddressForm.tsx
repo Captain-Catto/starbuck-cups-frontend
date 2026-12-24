@@ -3,11 +3,16 @@
 import { Save, X } from "lucide-react";
 
 export interface AddressFormData {
+  /** Người nhận at this address */
+  recipientName: string;
+  recipientPhone: string;
   streetAddress: string;
   ward: string;
   district: string;
   city: string;
   postalCode: string;
+  /** Ghi chú for this address (shown in place of the old postal code field) */
+  note: string;
   isDefault: boolean;
 }
 
@@ -38,8 +43,8 @@ export function AddressForm({
       {title && <h4 className="font-medium text-white mb-4">{title}</h4>}
 
       <div className="space-y-4">
-        <div className="grid grid-cols-1 gap-4">
-          <div className="flex items-center">
+        <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-[auto_1fr_1fr]">
+          <div className="flex items-center md:pb-2">
             <label className="flex items-center gap-2 text-sm text-white cursor-pointer">
               <input
                 aria-label="checkbox"
@@ -51,6 +56,33 @@ export function AddressForm({
               Địa chỉ mặc định
             </label>
           </div>
+          <div>
+            <label className="block text-sm font-medium text-white mb-1" htmlFor="address-recipientName">
+              Họ tên người nhận
+            </label>
+            <input
+              type="text"
+              value={formData.recipientName}
+              onChange={(e) => onChangeField("recipientName", e.target.value)}
+              className="w-full px-3 py-2 border bg-gray-700 text-white border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500"
+              placeholder="Họ tên"
+              id="address-recipientName"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-white mb-1" htmlFor="address-recipientPhone">
+              SĐT người nhận
+            </label>
+            <input
+              type="tel"
+              inputMode="tel"
+              value={formData.recipientPhone}
+              onChange={(e) => onChangeField("recipientPhone", e.target.value)}
+              className="w-full px-3 py-2 border bg-gray-700 text-white border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500"
+              placeholder="Số điện thoại"
+              id="address-recipientPhone"
+            />
+          </div>
         </div>
 
         <div>
@@ -58,7 +90,7 @@ export function AddressForm({
             className="block text-sm font-medium text-white mb-1"
             htmlFor="address-streetAddress"
           >
-            Địa chỉ <span className="text-red-500">*</span>
+            Địa chỉ
           </label>
           <input
             aria-label="Số nhà, tên đường"
@@ -76,85 +108,17 @@ export function AddressForm({
           )}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div>
-            <label
-              className="block text-sm font-medium text-white mb-1"
-              htmlFor="address-ward"
-            >
-              Phường/Xã
-            </label>
-            <input
-              aria-label="text"
-              type="text"
-              value={formData.ward}
-              onChange={(e) => onChangeField("ward", e.target.value)}
-              className="w-full px-3 py-2 border bg-gray-700 text-white border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500"
-              placeholder="Phường/Xã"
-              id="address-ward"
-            />
-          </div>
-          <div>
-            <label
-              className="block text-sm font-medium text-white mb-1"
-              htmlFor="address-district"
-            >
-              Quận/Huyện <span className="text-red-500">*</span>
-            </label>
-            <input
-              aria-label="text"
-              type="text"
-              value={formData.district}
-              onChange={(e) => onChangeField("district", e.target.value)}
-              className={`w-full px-3 py-2 border bg-gray-700 text-white rounded-lg focus:ring-2 focus:ring-green-500 ${
-                errors.district ? "border-red-500" : "border-gray-600"
-              }`}
-              placeholder="Quận/Huyện"
-              id="address-district"
-            />
-            {errors.district && (
-              <p className="mt-1 text-sm text-red-600">{errors.district}</p>
-            )}
-          </div>
-          <div>
-            <label
-              className="block text-sm font-medium text-white mb-1"
-              htmlFor="address-city"
-            >
-              Tỉnh/Thành phố <span className="text-red-500">*</span>
-            </label>
-            <input
-              aria-label="text"
-              type="text"
-              value={formData.city}
-              onChange={(e) => onChangeField("city", e.target.value)}
-              className={`w-full px-3 py-2 border bg-gray-700 text-white rounded-lg focus:ring-2 focus:ring-green-500 ${
-                errors.city ? "border-red-500" : "border-gray-600"
-              }`}
-              placeholder="Tỉnh/Thành phố"
-              id="address-city"
-            />
-            {errors.city && (
-              <p className="mt-1 text-sm text-red-600">{errors.city}</p>
-            )}
-          </div>
-        </div>
-
-        <div className="w-full md:w-1/3">
-          <label
-            className="block text-sm font-medium text-white mb-1"
-            htmlFor="address-postalCode"
-          >
-            Mã bưu điện
+        <div>
+          <label className="block text-sm font-medium text-white mb-1" htmlFor="address-note">
+            Ghi chú
           </label>
           <input
-            aria-label="text"
             type="text"
-            value={formData.postalCode}
-            onChange={(e) => onChangeField("postalCode", e.target.value)}
+            value={formData.note}
+            onChange={(e) => onChangeField("note", e.target.value)}
             className="w-full px-3 py-2 border bg-gray-700 text-white border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500"
-            placeholder="Mã bưu điện"
-            id="address-postalCode"
+            placeholder="Ví dụ: quà sinh nhật cho bạn, giao giờ hành chính…"
+            id="address-note"
           />
         </div>
 

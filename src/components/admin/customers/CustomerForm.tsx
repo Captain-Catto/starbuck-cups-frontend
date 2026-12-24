@@ -94,7 +94,7 @@ function BasicInfoSection({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
           <label className="block text-sm font-medium text-gray-300 mb-2" htmlFor="customerform-nh-p-h-v-t-n-kh-ch-h-ng">
-            Họ và tên <span className="text-red-400">*</span>
+            Họ và tên
           </label>
           <input aria-label="Nhập họ và tên khách hàng"
             type="text"
@@ -104,7 +104,7 @@ function BasicInfoSection({
               errors.fullName ? "border-red-500" : "border-gray-600"
             }`}
             placeholder="Nhập họ và tên khách hàng"
-            required id="customerform-nh-p-h-v-t-n-kh-ch-h-ng"
+            id="customerform-nh-p-h-v-t-n-kh-ch-h-ng"
           />
           {errors.fullName && (
             <p className="mt-1 text-sm text-red-400">{errors.fullName}</p>
@@ -113,7 +113,7 @@ function BasicInfoSection({
 
         <div>
           <label className="block text-sm font-medium text-gray-300 mb-2" htmlFor="customerform-nh-p-s-i-n-tho-i">
-            Số điện thoại <span className="text-red-400">*</span>
+            Số điện thoại
           </label>
           <input aria-label="Nhập số điện thoại"
             type="tel"
@@ -123,7 +123,7 @@ function BasicInfoSection({
               errors.phoneNumber ? "border-red-500" : "border-gray-600"
             }`}
             placeholder="Nhập số điện thoại"
-            required id="customerform-nh-p-s-i-n-tho-i"
+            id="customerform-nh-p-s-i-n-tho-i"
           />
           {errors.phoneNumber && (
             <p className="mt-1 text-sm text-red-400">{errors.phoneNumber}</p>
@@ -220,7 +220,7 @@ function AddressInfoSection({
       <div className="grid grid-cols-1 gap-6">
         <div>
           <label className="block text-sm font-medium text-gray-300 mb-2" htmlFor="customerform-nh-p-s-nh-t-n-ng">
-            Địa chỉ cụ thể <span className="text-red-400">*</span>
+            Địa chỉ cụ thể
           </label>
           <input aria-label="Nhập số nhà, tên đường"
             type="text"
@@ -235,76 +235,13 @@ function AddressInfoSection({
               errors["address.addressLine"] ? "border-red-500" : "border-gray-600"
             }`}
             placeholder="Nhập số nhà, tên đường"
-            required id="customerform-nh-p-s-nh-t-n-ng"
+            id="customerform-nh-p-s-nh-t-n-ng"
           />
           {errors["address.addressLine"] && (
             <p className="mt-1 text-sm text-red-400">
               {errors["address.addressLine"]}
             </p>
           )}
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div>
-            <label className="block text-sm font-medium text-gray-300 mb-2" htmlFor="customerform-nh-p-ph-ng-x">
-              Phường/Xã
-            </label>
-            <input aria-label="Nhập phường/xã"
-              type="text"
-              value={formData.address?.ward || ""}
-              onChange={(e) =>
-                updateField("address", { ...formData.address, ward: e.target.value })
-              }
-              className="w-full px-3 py-2 border border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent bg-gray-700 text-white placeholder-gray-400"
-              placeholder="Nhập phường/xã" id="customerform-nh-p-ph-ng-x"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-300 mb-2" htmlFor="customerform-nh-p-qu-n-huy-n">
-              Quận/Huyện <span className="text-red-400">*</span>
-            </label>
-            <input aria-label="Nhập quận/huyện"
-              type="text"
-              value={formData.address?.district || ""}
-              onChange={(e) =>
-                updateField("address", { ...formData.address, district: e.target.value })
-              }
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent bg-gray-700 text-white placeholder-gray-400 ${
-                errors["address.district"] ? "border-red-500" : "border-gray-600"
-              }`}
-              placeholder="Nhập quận/huyện"
-              required id="customerform-nh-p-qu-n-huy-n"
-            />
-            {errors["address.district"] && (
-              <p className="mt-1 text-sm text-red-400">
-                {errors["address.district"]}
-              </p>
-            )}
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-300 mb-2" htmlFor="customerform-nh-p-t-nh-th-nh-ph">
-              Tỉnh/Thành phố <span className="text-red-400">*</span>
-            </label>
-            <input aria-label="Nhập tỉnh/thành phố"
-              type="text"
-              value={formData.address?.city || ""}
-              onChange={(e) =>
-                updateField("address", { ...formData.address, city: e.target.value })
-              }
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent bg-gray-700 text-white placeholder-gray-400 ${
-                errors["address.city"] ? "border-red-500" : "border-gray-600"
-              }`}
-              placeholder="Nhập tỉnh/thành phố"
-              required id="customerform-nh-p-t-nh-th-nh-ph"
-            />
-            {errors["address.city"] && (
-              <p className="mt-1 text-sm text-red-400">
-                {errors["address.city"]}
-              </p>
-            )}
-          </div>
         </div>
 
         <div>
@@ -430,6 +367,22 @@ export function CustomerForm({
           errors={errors}
           updateField={updateField}
         />
+        <div>
+          <label className="block text-sm font-medium text-white mb-1" htmlFor="customer-birthday">
+            Ngày sinh
+          </label>
+          <input
+            type="text"
+            id="customer-birthday"
+            value={formData.birthday}
+            onChange={(e) => updateField("birthday", e.target.value)}
+            placeholder="27/09 hoặc 27/09/1995 (để nhắc sinh nhật)"
+            className={`w-full px-3 py-2 border bg-gray-700 text-white rounded-lg focus:ring-2 focus:ring-green-500 ${
+              errors.birthday ? "border-red-500" : "border-gray-600"
+            }`}
+          />
+          {errors.birthday && <p className="mt-1 text-sm text-red-600">{errors.birthday}</p>}
+        </div>
         <NotesField value={formData.notes} updateField={updateField} />
         {!isEditing && (
           <AddressInfoSection

@@ -91,6 +91,7 @@ export interface UpdateProductFormData {
   colorIds: string[];
   capacityId: string;
   stockQuantity: number;
+  contributionPoints: number;
   images: string[];
   productUrl: string;
   isActive: boolean;
@@ -145,6 +146,7 @@ const initialFormData: UpdateProductFormData = {
   colorIds: [],
   capacityId: "",
   stockQuantity: 0,
+  contributionPoints: 1,
   images: [],
   productUrl: "",
   isActive: true,
@@ -285,6 +287,7 @@ export function useUpdateProduct(
         productColors?: { color: { id: string } }[];
         capacity?: { id?: string };
         stockQuantity?: number;
+        contributionPoints?: number | string;
         productImages?: { url: string }[];
         productUrl?: string;
         isActive?: boolean;
@@ -302,6 +305,8 @@ export function useUpdateProduct(
         colorIds: product.productColors?.map((pc) => pc.color.id) || [],
         capacityId: product.capacity?.id || "",
         stockQuantity: product.stockQuantity || 0,
+        // DECIMAL comes back from the API as a string
+        contributionPoints: product.contributionPoints != null ? Number(product.contributionPoints) : 1,
         images: product.productImages?.map((img) => img.url) || [],
         productUrl: product.productUrl || "",
         isActive: product.isActive ?? true,
@@ -509,6 +514,7 @@ export function useUpdateProduct(
         formDataToSend.append("colorIds", JSON.stringify(formData.hasVariants ? formData.colorIds : []));
         formDataToSend.append("capacityId", formData.hasVariants ? formData.capacityId : "");
         formDataToSend.append("stockQuantity", formData.stockQuantity.toString());
+        formDataToSend.append("contributionPoints", formData.contributionPoints.toString());
         formDataToSend.append("isActive", formData.isActive.toString());
         formDataToSend.append("isVip", formData.isVip.toString());
         formDataToSend.append("isFeatured", formData.isFeatured.toString());
@@ -553,6 +559,7 @@ export function useUpdateProduct(
           colorIds: formData.hasVariants ? formData.colorIds : [],
           capacityId: formData.hasVariants ? (formData.capacityId || null) : null,
           stockQuantity: formData.stockQuantity,
+          contributionPoints: formData.contributionPoints,
           productUrl: formData.productUrl.trim() || "",
           isActive: formData.isActive,
           isVip: formData.isVip,

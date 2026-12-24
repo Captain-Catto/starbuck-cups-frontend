@@ -60,11 +60,14 @@ export function useAddressManager(customerId: string) {
     addressId: null,
   });
   const [formData, setFormData] = useState<AddressFormData>({
+    recipientName: "",
+    recipientPhone: "",
     streetAddress: "",
     ward: "",
     district: "",
     city: "",
     postalCode: "",
+    note: "",
     isDefault: false,
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -113,15 +116,6 @@ export function useAddressManager(customerId: string) {
   const validateForm = (): boolean => {
     const newErrors: Record<string, string> = {};
 
-    if (!formData.streetAddress.trim()) {
-      newErrors.streetAddress = "Địa chỉ là bắt buộc";
-    }
-    if (!formData.district.trim()) {
-      newErrors.district = "Quận/Huyện là bắt buộc";
-    }
-    if (!formData.city.trim()) {
-      newErrors.city = "Tỉnh/Thành phố là bắt buộc";
-    }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -132,11 +126,14 @@ export function useAddressManager(customerId: string) {
     setEditingId(null);
     setIsEditing(true);
     setFormData({
-      streetAddress: "",
+      recipientName: "",
+    recipientPhone: "",
+    streetAddress: "",
       ward: "",
       district: "",
       city: "",
       postalCode: "",
+      note: "",
       isDefault: addresses.length === 0, // First address is default
     });
     setErrors({});
@@ -147,11 +144,14 @@ export function useAddressManager(customerId: string) {
     setIsAdding(false);
     setIsEditing(true);
     setFormData({
+      recipientName: address.recipientName || "",
+      recipientPhone: address.recipientPhone || "",
       streetAddress: address.addressLine || address.streetAddress || "",
       ward: address.ward || "",
       district: address.district || "",
       city: address.city || "",
       postalCode: address.postalCode || "",
+      note: address.note || "",
       isDefault: address.isDefault,
     });
     setErrors({});
@@ -165,10 +165,14 @@ export function useAddressManager(customerId: string) {
     // Map frontend format to backend format
     const backendData = {
       addressLine: formData.streetAddress,
-      ward: formData.ward,
-      district: formData.district,
-      city: formData.city,
+      recipientName: formData.recipientName.trim() || null,
+      recipientPhone: formData.recipientPhone.trim() || null,
+      // Phường / Quận / Tỉnh are no longer in the form; saving clears what older addresses still hold
+      ward: "",
+      district: "",
+      city: "",
       postalCode: formData.postalCode,
+      note: formData.note.trim() || null,
       isDefault: formData.isDefault,
     };
 
@@ -187,18 +191,13 @@ export function useAddressManager(customerId: string) {
           }
         );
 
-        const result = await response.json();
-
-        if (!response.ok) {
-          throw new Error("Failed to create address");
+        const result = await response.json().catch(() => null);
+        if (!response.ok || !result?.success) {
+          throw new Error(result?.message || "Không thêm được địa chỉ");
         }
-
-        if (result.success) {
-          // Refresh addresses
-          await fetchAddresses();
-          setIsAdding(false);
-          toast.success("Đã tạo địa chỉ mới thành công");
-        }
+        await fetchAddresses();
+        setIsAdding(false);
+        toast.success("Đã tạo địa chỉ mới thành công");
       } else if (editingId) {
         // Update existing address
         const response = await fetch(
@@ -213,27 +212,26 @@ export function useAddressManager(customerId: string) {
           }
         );
 
-        if (!response.ok) {
-          throw new Error("Failed to update address");
+        const result = await response.json().catch(() => null);
+        if (!response.ok || !result?.success) {
+          throw new Error(result?.message || "Không lưu được địa chỉ");
         }
-
-        const result = await response.json();
-        if (result.success) {
-          // Refresh addresses
-          await fetchAddresses();
-          setEditingId(null);
-          toast.success("Đã cập nhật địa chỉ thành công");
-        }
+        await fetchAddresses();
+        setEditingId(null);
+        toast.success("Đã cập nhật địa chỉ thành công");
       }
 
       // Reset form
       setIsEditing(false);
       setFormData({
-        streetAddress: "",
+        recipientName: "",
+    recipientPhone: "",
+    streetAddress: "",
         ward: "",
         district: "",
         city: "",
         postalCode: "",
+        note: "",
         isDefault: false,
       });
     } catch (error) {
@@ -248,11 +246,14 @@ export function useAddressManager(customerId: string) {
     setIsEditing(false);
     setEditingId(null);
     setFormData({
-      streetAddress: "",
+      recipientName: "",
+    recipientPhone: "",
+    streetAddress: "",
       ward: "",
       district: "",
       city: "",
       postalCode: "",
+      note: "",
       isDefault: false,
     });
     setErrors({});
@@ -263,11 +264,6 @@ export function useAddressManager(customerId: string) {
 
     const addressToDelete = addresses.find((addr) => addr.id === addressId);
     if (!addressToDelete) return;
-
-    if (addresses.length === 1) {
-      toast.error("Không thể xóa địa chỉ cuối cùng");
-      return;
-    }
 
     try {
       const response = await fetch(
@@ -280,17 +276,13 @@ export function useAddressManager(customerId: string) {
         }
       );
 
-      if (!response.ok) {
-        throw new Error("Failed to delete address");
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result?.success) {
+        throw new Error(result?.message || "Không xoá được địa chỉ");
       }
-
-      const result = await response.json();
-      if (result.success) {
-        // Refresh addresses
-        await fetchAddresses();
-        setDeleteConfirm({ show: false, addressId: null });
-        toast.success("Đã xóa địa chỉ thành công");
-      }
+      await fetchAddresses();
+      setDeleteConfirm({ show: false, addressId: null });
+      toast.success("Đã xóa địa chỉ thành công");
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Có lỗi xảy ra khi xóa địa chỉ"
@@ -333,7 +325,7 @@ export function useAddressManager(customerId: string) {
       );
 
       if (!response.ok) {
-        throw new Error("Failed to set default address");
+        throw new Error("Không đặt được địa chỉ mặc định");
       }
 
       const result = await response.json();

@@ -9,6 +9,7 @@ interface ClickTracker {
 interface SessionTracker {
   productClicks: Map<string, ClickTracker>;
   cartClicks: Map<string, ClickTracker>;
+  videoPlays: Map<string, ClickTracker>;
   sessionStart: number;
 }
 
@@ -16,6 +17,7 @@ interface SessionTracker {
 let sessionTracker: SessionTracker = {
   productClicks: new Map(),
   cartClicks: new Map(),
+  videoPlays: new Map(),
   sessionStart: Date.now(),
 };
 
@@ -33,6 +35,7 @@ const resetSessionIfNeeded = () => {
     sessionTracker = {
       productClicks: new Map(),
       cartClicks: new Map(),
+      videoPlays: new Map(),
       sessionStart: now,
     };
   }
@@ -54,7 +57,7 @@ const getTotalSessionClicks = (): number => {
 const shouldTrackClick = (
   productId: string,
   clickMap: Map<string, ClickTracker>,
-  actionType: 'product_click' | 'cart_click'
+  actionType: 'product_click' | 'cart_click' | 'video_play'
 ): boolean => {
   resetSessionIfNeeded();
 
@@ -180,6 +183,35 @@ export const trackAddToCartClick = async (product: {
   }
 };
 
+// Track a play of the product's TikTok video (video button or the gallery's video slide).
+// Same spam limits as clicks: one count per product every 3 s, at most 5 per session.
+export const trackVideoPlay = (product: { id: string; name: string }) => {
+  if (!shouldTrackClick(product.id, sessionTracker.videoPlays, 'video_play')) {
+    return;
+  }
+
+  if (typeof window !== 'undefined' && window.gtag) {
+    window.gtag('event', 'video_play', {
+      product_id: product.id,
+      product_name: product.name,
+      event_category: 'engagement',
+      event_label: `Video: ${product.name}`,
+    });
+  }
+
+  fetch('/api/analytics/video-play', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      productId: product.id,
+      productName: product.name,
+      timestamp: new Date().toISOString(),
+    }),
+  }).catch(() => {
+    // Tracking never blocks the visitor.
+  });
+};
+
 // Utility functions for debugging and monitoring
 
 // Get current session stats (for debugging)
@@ -209,6 +241,7 @@ export const resetSession = () => {
   sessionTracker = {
     productClicks: new Map(),
     cartClicks: new Map(),
+    videoPlays: new Map(),
     sessionStart: Date.now(),
   };
 

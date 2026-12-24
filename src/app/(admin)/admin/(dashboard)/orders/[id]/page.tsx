@@ -52,6 +52,8 @@ export default function OrderDetailPage({ params }: OrderDetailPageProps) {
     );
   }
 
+  const isManualPurchase = order.orderNumber?.startsWith("MUA");
+
   return (
     <div className="min-h-screen space-y-4 bg-gray-900 sm:space-y-6 sm:p-6">
       {/* Page Header */}
@@ -75,14 +77,26 @@ export default function OrderDetailPage({ params }: OrderDetailPageProps) {
         </div>
 
         <div className="flex items-center gap-3">
-          <button type="button"
-            onClick={() => setIsEditing(!isEditing)}
-            className="flex min-h-11 items-center gap-2 rounded-lg bg-gray-700 px-4 py-2 text-white hover:bg-gray-600 disabled:opacity-50"
-            disabled={loading || updating}
-          >
-            <Edit className="size-4" />
-            {isEditing ? "Hủy chỉnh sửa" : "Chỉnh sửa"}
-          </button>
+          {isManualPurchase ? (
+            // Purchases recorded from the customer page keep doanh số, công thức and address there;
+            // editing them here would rebuild the lines from product prices and lose all that
+            <Link
+              href={`/admin/customers/${order.customer?.id}`}
+              className="flex min-h-11 items-center gap-2 rounded-lg bg-gray-700 px-4 py-2 text-white hover:bg-gray-600"
+            >
+              <Edit className="size-4" />
+              Sửa ở trang khách hàng
+            </Link>
+          ) : (
+            <button type="button"
+              onClick={() => setIsEditing(!isEditing)}
+              className="flex min-h-11 items-center gap-2 rounded-lg bg-gray-700 px-4 py-2 text-white hover:bg-gray-600 disabled:opacity-50"
+              disabled={loading || updating}
+            >
+              <Edit className="size-4" />
+              {isEditing ? "Hủy chỉnh sửa" : "Chỉnh sửa"}
+            </button>
+          )}
         </div>
       </div>
 
@@ -94,7 +108,7 @@ export default function OrderDetailPage({ params }: OrderDetailPageProps) {
       />
 
       {/* Order Detail */}
-      <OrderDetail orderId={id} isEditing={isEditing} />
+      <OrderDetail orderId={id} isEditing={isEditing && !isManualPurchase} />
     </div>
   );
 }
