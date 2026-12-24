@@ -11,6 +11,14 @@ import { Search, Menu as MenuIcon, X } from "lucide-react";
 import { trackCartAction, trackMobileMenu } from "@/lib/analytics";
 import { useTranslations } from "next-intl";
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
+import { ChristmasHeaderSnow } from "@/components/effects/ChristmasHeaderSnow";
+import { ChristmasLights } from "@/components/effects/ChristmasLights";
+import { ChristmasCountdown } from "@/components/effects/ChristmasCountdown";
+import { TetCountdown } from "@/components/effects/tet/TetCountdown";
+import { TetHeaderDecor } from "@/components/effects/tet/TetHeaderDecor";
+import { BlossomBranch } from "@/components/effects/tet/Blossom";
+import { SantaHat } from "@/components/ui/SantaHat";
+import { useSeasonTheme } from "@/hooks/useSeasonTheme";
 
 const SearchAutocomplete = dynamic(
   () =>
@@ -33,6 +41,7 @@ export function Header({ className = "" }: HeaderProps) {
   const dispatch = useAppDispatch();
   const totalCartItems = useAppSelector(selectCartCount);
   const isHydrated = useSyncExternalStore(() => () => {}, () => true, () => false);
+  const theme = useSeasonTheme();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
 
@@ -70,6 +79,11 @@ export function Header({ className = "" }: HeaderProps) {
             <MenuIcon className="size-5" />
           </button>
 
+          <div className="flex min-w-0 flex-1 justify-center px-1">
+            <ChristmasCountdown variant="compact" />
+            <TetCountdown variant="compact" />
+          </div>
+
           <div className="flex items-center gap-2">
             <button type="button"
               onClick={handleSearchClick}
@@ -98,7 +112,13 @@ export function Header({ className = "" }: HeaderProps) {
 
         {/* Desktop Layout */}
         <div className="hidden md:flex container mx-auto px-6 py-4 items-center justify-between">
-          <Link href="/" className="flex items-center">
+          <Link href="/" className="relative flex items-center">
+            {theme === "christmas" && isHydrated && (
+              <SantaHat className="pointer-events-none absolute -left-2.5 -top-3.5 w-8 -rotate-[22deg]" />
+            )}
+            {theme === "tet" && isHydrated && (
+              <BlossomBranch className="pointer-events-none absolute -left-6 -top-4 w-8 -scale-x-100" />
+            )}
             {isHydrated && (
               <Image
                 src="/logo-32.png"
@@ -163,6 +183,9 @@ export function Header({ className = "" }: HeaderProps) {
             </button>
           </div>
         </div>
+        <ChristmasHeaderSnow />
+        <ChristmasLights />
+        <TetHeaderDecor />
       </header>
 
       {/* Sidebar Overlay */}

@@ -20,6 +20,8 @@ import { Save, RefreshCw } from "lucide-react";
 
 // Sub-components import
 import { RedEnvelopeSettingsPanel } from "@/components/admin/settings/RedEnvelopeSettingsPanel";
+import { ThemePanel } from "@/components/admin/settings/ThemePanel";
+import { resolveTheme, themeEffects, type SeasonTheme } from "@/lib/seasonTheme";
 import { SnowSettingsPanel } from "@/components/admin/settings/SnowSettingsPanel";
 import { SantaSettingsPanel } from "@/components/admin/settings/SantaSettingsPanel";
 import {
@@ -54,6 +56,7 @@ export default function SettingsPage() {
   const token = useSelector((state: RootState) => state.auth.token);
   const {
     enabled,
+    theme,
     activeEffects,
     intensity,
     redEnvelopeSettings,
@@ -95,6 +98,7 @@ export default function SettingsPage() {
 
   const effectSettings: EffectSettings = {
     enabled,
+    theme: resolveTheme({ theme, activeEffects }),
     activeEffects,
     intensity,
     redEnvelopeSettings,
@@ -205,6 +209,16 @@ function SettingsForm({
     }));
   };
 
+  // A theme brings its own effects; their sliders keep the values saved last time
+  const selectTheme = (theme: SeasonTheme) => {
+    setLocalSettings((prev) => ({
+      ...prev,
+      theme,
+      enabled: theme === "default" ? prev.enabled : true,
+      activeEffects: themeEffects(theme),
+    }));
+  };
+
   const toggleEffect = (effect: EffectType) => {
     setLocalSettings((prev) => {
       const current = prev.activeEffects || [];
@@ -237,9 +251,9 @@ function SettingsForm({
     <div className="p-6 max-w-4xl mx-auto space-y-8">
       <div className="flex justify-between items-center bg-white p-6 rounded-xl shadow-sm border border-gray-100">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Cấu hình Hiệu ứng</h1>
+          <h1 className="text-2xl font-bold text-gray-900">Giao diện &amp; Hiệu ứng</h1>
           <p className="text-gray-500 mt-1">
-            Điều chỉnh hiệu ứng Lì xì, Tuyết rơi và Ông già Noel theo thời gian thực
+            Chọn giao diện theo mùa và chỉnh hiệu ứng Lì xì, Tuyết rơi, Ông già Noel
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -262,11 +276,13 @@ function SettingsForm({
         </div>
       </div>
 
+      <ThemePanel theme={localSettings.theme ?? "default"} onSelect={selectTheme} />
+
       {/* Main Switch */}
       <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
         <label className="flex items-center justify-between cursor-pointer">
           <span className="text-lg font-semibold text-gray-900">
-            Bật hiệu ứng toàn trang
+            Bật trang trí và hiệu ứng toàn trang
           </span>
           <div className="relative inline-flex items-center cursor-pointer">
             <input

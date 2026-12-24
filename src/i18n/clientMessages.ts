@@ -18,6 +18,8 @@ const CLIENT_NAMESPACES = [
   "imageViewer",
   "pagination",
   "contacts",
+  "christmas",
+  "tet",
 ] as const;
 
 export function pickClientMessages(

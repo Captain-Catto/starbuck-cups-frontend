@@ -184,7 +184,9 @@
   },
   "notFound": {
     "title": "Không tìm thấy trang",
-    "description": "Trang bạn đang tìm kiếm không tồn tại hoặc đã được di chuyển."
+    "description": "Trang bạn đang tìm kiếm không tồn tại hoặc đã được di chuyển.",
+    "christmasTitle": "Ông già Noel lạc đường rồi",
+    "tetTitle": "Dê con lạc đường rồi"
   },
   "error": {
     "title": "Oops! Có lỗi xảy ra",
@@ -260,5 +262,29 @@
     "title": "Tin tức",
     "subtitle": "Cập nhật mới nhất về sản phẩm và bộ sưu tập Starbucks",
     "empty": "Chưa có bài viết nào."
+  },
+  "christmas": {
+    "until": "Đến Giáng Sinh",
+    "days": "ngày",
+    "hours": "giờ",
+    "minutes": "phút",
+    "seconds": "giây",
+    "orderEarly": "Đặt sớm để kịp tặng quà",
+    "merry": "Giáng Sinh vui vẻ!",
+    "newYear": "Chúc mừng năm mới {year}!",
+    "compactHours": "Noel còn {hours} tiếng",
+    "compactMinutes": "Noel còn {minutes} phút"
+  },
+  "tet": {
+    "until": "Đến Tết {year}",
+    "days": "ngày",
+    "hours": "giờ",
+    "minutes": "phút",
+    "seconds": "giây",
+    "orderEarly": "Đặt sớm để kịp nhận trước Tết",
+    "greeting": "Chúc mừng năm mới {year}!",
+    "compactDays": "Còn {days} ngày đến Tết",
+    "compactHours": "Còn {hours} tiếng đến Tết",
+    "compactMinutes": "Còn {minutes} phút đến Tết"
   }
 }

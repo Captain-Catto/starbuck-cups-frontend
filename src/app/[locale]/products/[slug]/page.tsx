@@ -184,8 +184,10 @@ export default async function ProductDetailPage({
         />
       )}
     <div className="min-h-screen bg-zinc-950 text-white">
-      <div className="pt-20 lg:pt-14">
-        <div className="container mx-auto p-4">
+      {/* The header is 73px tall and, during a seasonal theme, a 16px string of lights or lanterns hangs under it:
+          pt-20 plus the row's own top padding keeps the breadcrumb clear of both. */}
+      <div className="pt-20">
+        <div className="container mx-auto px-4 pt-3 pb-3 md:p-4">
           <Breadcrumb
             items={[
               { label: t("home"), href: "/" },

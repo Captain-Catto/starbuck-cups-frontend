@@ -184,7 +184,9 @@
   },
   "notFound": {
     "title": "页面未找到",
-    "description": "您查找的页面不存在或已被移动。"
+    "description": "您查找的页面不存在或已被移动。",
+    "christmasTitle": "圣诞老人迷路了",
+    "tetTitle": "小羊迷路了"
   },
   "error": {
     "title": "哎呀！出了点问题",
@@ -260,5 +262,29 @@
     "title": "新闻",
     "subtitle": "星巴克产品与系列的最新动态",
     "empty": "暂无文章。"
+  },
+  "christmas": {
+    "until": "距离圣诞节",
+    "days": "天",
+    "hours": "小时",
+    "minutes": "分",
+    "seconds": "秒",
+    "orderEarly": "提前下单，礼物准时送达",
+    "merry": "圣诞快乐！",
+    "newYear": "{year} 新年快乐！",
+    "compactHours": "距圣诞 {hours} 小时",
+    "compactMinutes": "距圣诞 {minutes} 分钟"
+  },
+  "tet": {
+    "until": "距离 {year} 年春节",
+    "days": "天",
+    "hours": "时",
+    "minutes": "分",
+    "seconds": "秒",
+    "orderEarly": "早下单，春节前收货",
+    "greeting": "{year} 新春快乐！",
+    "compactDays": "距春节 {days} 天",
+    "compactHours": "距春节 {hours} 小时",
+    "compactMinutes": "距春节 {minutes} 分钟"
   }
 }

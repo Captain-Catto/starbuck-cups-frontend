@@ -1,6 +1,8 @@
 import { Facebook, Mail, Phone, MapPin } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { useTranslations } from "next-intl";
+import { ChristmasFooterScene } from "@/components/effects/ChristmasFooterScene";
+import { TetFooterScene } from "@/components/effects/tet/TetFooterScene";
 import { getTranslations } from "next-intl/server";
 import { getFilterCategories } from "@/lib/listing-data";
 
@@ -43,6 +45,8 @@ export function Footer() {
 
   return (
     <footer className="bg-black text-white border-t border-neutral-900">
+      <ChristmasFooterScene />
+      <TetFooterScene />
       <div className="container mx-auto px-6 py-12">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Company Info */}

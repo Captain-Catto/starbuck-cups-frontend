@@ -1,4 +1,5 @@
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
+import type { SeasonTheme } from "@/lib/seasonTheme";
 
 // Types
 export type EffectType = "snow" | "redEnvelope" | "santa";
@@ -35,6 +36,8 @@ export interface SantaSettings {
 
 export interface EffectSettings {
   enabled: boolean;
+  /** Missing in settings saved before themes existed, see resolveTheme() */
+  theme?: SeasonTheme;
   activeEffects: EffectType[];
   intensity: "low" | "medium" | "high";
   redEnvelopeSettings?: RedEnvelopeSettings;
@@ -47,6 +50,8 @@ interface EffectSettingsState extends EffectSettings {
   isLoading: boolean;
   error: string | null;
   loaded: boolean;
+  /** Theme this visitor is previewing through ?theme=…; never saved */
+  previewTheme: SeasonTheme | null;
 }
 
 const DEFAULT_RED_ENVELOPE_SETTINGS: RedEnvelopeSettings = {
@@ -87,6 +92,7 @@ const initialState: EffectSettingsState = {
   isLoading: false,
   error: null,
   loaded: false,
+  previewTheme: null,
 };
 
 const EFFECT_SETTINGS_API_URL = "/api/settings/effect-settings";
@@ -165,6 +171,9 @@ const effectSettingsSlice = createSlice({
     setEffectEnabled: (state, action: PayloadAction<boolean>) => {
       state.enabled = action.payload;
     },
+    setPreviewTheme: (state, action: PayloadAction<SeasonTheme>) => {
+      state.previewTheme = action.payload;
+    },
     // Add other local setters if needed for optimistic UI updates
   },
   extraReducers: (builder) => {
@@ -195,5 +204,5 @@ const effectSettingsSlice = createSlice({
   },
 });
 
-export const { updateFromSocket, setEffectEnabled } = effectSettingsSlice.actions;
+export const { updateFromSocket, setEffectEnabled, setPreviewTheme } = effectSettingsSlice.actions;
 export default effectSettingsSlice.reducer;

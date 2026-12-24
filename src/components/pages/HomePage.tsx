@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { Product } from "@/types";
 
 import HeroSection from "@/components/home/HeroSection";
+import { ChristmasCountdown } from "@/components/effects/ChristmasCountdown";
+import { TetCountdown } from "@/components/effects/tet/TetCountdown";
 import HomeProductGrid from "@/components/HomeProductGrid";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
@@ -53,6 +55,12 @@ const HomePage: React.FC<HomePageProps> = ({
         heroImages={heroImages}
         promotionalBanner={promotionalBanner}
       />
+
+      {/* Desktop only: on phones the countdown sits in the header. Below the hero so it never pushes it down. */}
+      <div className="hidden md:block">
+        <ChristmasCountdown variant="banner" />
+        <TetCountdown variant="banner" />
+      </div>
 
       {/* Shop heading — the page's only h1, visible. The intro under it is in the HTML for
           search engines but visually hidden for customers. */}

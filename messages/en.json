@@ -184,7 +184,9 @@
   },
   "notFound": {
     "title": "Page Not Found",
-    "description": "The page you are looking for does not exist or has been moved."
+    "description": "The page you are looking for does not exist or has been moved.",
+    "christmasTitle": "Santa got lost on the way",
+    "tetTitle": "This little goat got lost"
   },
   "error": {
     "title": "Oops! Something went wrong",
@@ -260,5 +262,29 @@
     "title": "News",
     "subtitle": "The latest on Starbucks products and collections",
     "empty": "No articles yet."
+  },
+  "christmas": {
+    "until": "Until Christmas",
+    "days": "days",
+    "hours": "hours",
+    "minutes": "min",
+    "seconds": "sec",
+    "orderEarly": "Order early so your gift arrives in time",
+    "merry": "Merry Christmas!",
+    "newYear": "Happy New Year {year}!",
+    "compactHours": "{hours}h to Christmas",
+    "compactMinutes": "{minutes} min to Christmas"
+  },
+  "tet": {
+    "until": "Until Lunar New Year {year}",
+    "days": "days",
+    "hours": "hours",
+    "minutes": "min",
+    "seconds": "sec",
+    "orderEarly": "Order early to get it before Tết",
+    "greeting": "Happy Lunar New Year {year}!",
+    "compactDays": "{days}d to Tết",
+    "compactHours": "{hours}h to Tết",
+    "compactMinutes": "{minutes} min to Tết"
   }
 }

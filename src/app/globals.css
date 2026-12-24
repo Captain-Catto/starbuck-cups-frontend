@@ -125,6 +125,53 @@ body {
   }
 }
 
+/* Bóng đèn Noel quấn quanh khung ảnh sản phẩm (ChristmasLights, treo dưới header): sáng mờ nhẹ, có quầng sáng cùng màu. */
+@keyframes xmas-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+.xmas-bulb { filter: drop-shadow(0 0 3px currentColor); animation: xmas-twinkle 2.6s ease-in-out infinite; }
+/* Cửa sổ căn nhà dưới chân footer (ChristmasFooterScene): ánh đèn ấm, sáng tối nhẹ. */
+@keyframes xmas-glow { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+.xmas-window { animation: xmas-glow 3s ease-in-out infinite; }
+/* Khói bốc lên từ ống khói các ngôi nhà ở footer (ChristmasFooterScene). */
+@keyframes xmas-smoke {
+  0% { transform: translate(0, 0) scale(0.6); opacity: 0; }
+  20% { opacity: 0.55; }
+  100% { transform: translate(2px, -11px) scale(1.7); opacity: 0; }
+}
+.xmas-smoke { transform-box: fill-box; transform-origin: center; opacity: 0; animation: xmas-smoke 3.9s ease-out infinite; }
+/* Bông tuyết bung ra khi bấm thêm vào giỏ (SnowBurst); hướng bay lấy từ --dx/--dy. */
+@keyframes xmas-burst {
+  0% { transform: translate(-50%, -50%) scale(0.6); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.1); opacity: 0; }
+}
+.xmas-burst { animation: xmas-burst 0.75s var(--ease-out-soft) forwards; }
+/* Ông già Noel ở trang 404 (LostSanta): nghiêng đầu nhìn dáo dác, mắt liếc theo, dấu ? nhấp nhô. */
+@keyframes xmas-look {
+  0%, 15% { transform: rotate(0deg); }
+  25%, 45% { transform: rotate(-9deg) translateX(-4px); }
+  55%, 75% { transform: rotate(9deg) translateX(4px); }
+  85%, 100% { transform: rotate(0deg); }
+}
+@keyframes xmas-glance {
+  0%, 15% { transform: translateX(0); }
+  25%, 45% { transform: translateX(-4px); }
+  55%, 75% { transform: translateX(4px); }
+  85%, 100% { transform: translateX(0); }
+}
+@keyframes xmas-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.xmas-santa-head { transform-box: fill-box; transform-origin: 50% 90%; animation: xmas-look 3.2s ease-in-out infinite; }
+.xmas-santa-eyes { animation: xmas-glance 3.2s ease-in-out infinite; }
+.xmas-question { animation: xmas-float 1.6s ease-in-out infinite; }
+/* Đèn lồng Tết (TetHeaderDecor, TetFooterScene): đung đưa nhẹ quanh điểm treo. */
+@keyframes tet-sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+.tet-lantern { transform-box: fill-box; transform-origin: 50% 0; animation: tet-sway 3.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .tet-lantern, .xmas-bulb, .xmas-window, .xmas-smoke, .xmas-burst, .xmas-santa-head, .xmas-santa-eyes, .xmas-question { animation: none; }
+  .xmas-burst { opacity: 0; }
+}
+
 @keyframes motion-fade-in {
   from {
     opacity: 0;

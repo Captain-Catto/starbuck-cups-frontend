@@ -6,10 +6,12 @@ import { usePathname } from "@/i18n/routing";
 import type { RootState, AppDispatch } from "@/store";
 import {
   fetchEffectSettings,
+  setPreviewTheme,
   updateFromSocket,
   EffectSettings,
 } from "@/store/effectSettingsSlice"; // Need to create this slice
 import { useSettingsSocket } from "@/components/providers/SettingsSocketProvider";
+import { isSeasonTheme, themeEffects } from "@/lib/seasonTheme";
 import dynamic from "next/dynamic";
 
 // Dynamically import effects
@@ -31,15 +33,20 @@ export default function EffectManager() {
   
   // Select from store - assumed structure
   const {
-    enabled,
-    activeEffects,
+    enabled: savedEnabled,
+    activeEffects: savedEffects,
     intensity,
     redEnvelopeSettings,
     snowSettings,
     santaSettings,
     excludedPaths,
     loaded,
+    previewTheme,
   } = useSelector((state: RootState) => state.effectSettings);
+
+  // While previewing a theme, show its own effects whatever is switched on for everyone.
+  const enabled = previewTheme ? true : savedEnabled;
+  const activeEffects = previewTheme ? themeEffects(previewTheme) : savedEffects;
 
   const { socket } = useSettingsSocket();
 
@@ -49,6 +56,12 @@ export default function EffectManager() {
       dispatch(fetchEffectSettings());
     }
   }, [dispatch, loaded]);
+
+  // ?theme=tet previews a theme in this tab only, until the page is reloaded without it
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get("theme");
+    if (isSeasonTheme(requested)) dispatch(setPreviewTheme(requested));
+  }, [dispatch]);
 
   // Listen for socket updates
   useEffect(() => {
