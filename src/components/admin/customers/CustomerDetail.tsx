@@ -57,7 +57,7 @@ interface Customer {
     totalSpent: number;
     productCount: number;
     contributionPoints: number | string;
-    /** This customer's delivered orders above each value; missing when the backend is older than this page */
+    /** This customer's delivered orders by value range; missing when the backend is older than this page */
     orderValues?: OrderValueStats;
   };
 }
@@ -354,7 +354,7 @@ export function CustomerDetail({ customerId }: CustomerDetailProps) {
         <div aria-busy={statsLoading} className={`transition-opacity ${statsLoading ? "opacity-50" : ""}`}>
           <OrderValueTable
             data={customer.stats.orderValues}
-            period={customer.stats.year === null ? "tất cả các năm" : `năm ${customer.stats.year}`}
+            customer={{ id: customerId, year: customer.stats.year }}
           />
         </div>
       )}

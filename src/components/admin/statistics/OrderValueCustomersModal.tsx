@@ -6,6 +6,7 @@ import { X } from "lucide-react";
 import { ModalBackdrop } from "@/components/admin/ModalBackdrop";
 import { getAdminAuthHeaders } from "@/lib/admin-token";
 import { formatK } from "@/lib/revenueFormula";
+import { rangeLabel, type OrderValueRange } from "@/lib/orderValueRange";
 
 interface OrderValueCustomer {
   id: string;
@@ -15,15 +16,16 @@ interface OrderValueCustomer {
   revenue: number;
 }
 
-/** The customers behind one row of the order value table. `above` is in VND; 0 means every order. */
-export function OrderValueCustomersModal({ above, onClose }: { above: number; onClose: () => void }) {
+/** The customers behind one row of the order value table. A range from 0 means every order. */
+export function OrderValueCustomersModal({ range, onClose }: { range: OrderValueRange; onClose: () => void }) {
+  const { from, to } = range;
   const [customers, setCustomers] = useState<OrderValueCustomer[] | null>(null);
   const [failed, setFailed] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     let cancelled = false;
-    fetch(`/api/admin/dashboard/order-value-customers?above=${above}`, { headers: getAdminAuthHeaders() })
+    fetch(`/api/admin/dashboard/order-value-customers?from=${from}${to === null ? "" : `&to=${to}`}`, { headers: getAdminAuthHeaders() })
       .then(async (response) => {
         const result = await response.json();
         if (!response.ok || !result?.success) throw new Error();
@@ -35,7 +37,7 @@ export function OrderValueCustomersModal({ above, onClose }: { above: number; on
     return () => {
       cancelled = true;
     };
-  }, [above]);
+  }, [from, to]);
 
   useEffect(() => {
     closeRef.current?.focus();
@@ -57,11 +59,11 @@ export function OrderValueCustomersModal({ above, onClose }: { above: number; on
         <div className="flex items-start justify-between gap-3 border-b border-gray-700 p-4">
           <div>
             <h3 id="order-value-customers-title" className="text-lg font-semibold text-white">
-              {above ? `Khách có đơn trên ${formatK(above)}` : "Khách có đơn đã giao"}
+              {from ? `Khách có đơn ${rangeLabel(range).replace("Từ", "từ")}` : "Khách có đơn đã giao"}
               {customers && ` (${customers.length})`}
             </h3>
             <p className="mt-1 text-sm text-gray-400">
-              {above ? "Số đơn và doanh số chỉ tính các đơn trên mốc này." : "Tính tất cả đơn đã giao."}
+              {from ? "Số đơn và doanh số chỉ tính các đơn trong khoảng này." : "Tính tất cả đơn đã giao."}
             </p>
           </div>
           <button
