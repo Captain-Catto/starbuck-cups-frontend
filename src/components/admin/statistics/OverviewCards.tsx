@@ -1,4 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { formatK } from "@/lib/revenueFormula";
 import {
   TrendingUp,
   TrendingDown,
@@ -22,29 +23,28 @@ interface OverviewData {
 interface OverviewCardsProps {
   data: OverviewData;
   period: string;
+  /** The chosen day ("YYYY-MM-DD"), when one is picked instead of a period */
+  date?: string;
   lowStockCount: number;
 }
 
-const currencyFormatter = new Intl.NumberFormat("vi-VN", {
-  style: "currency",
-  currency: "VND",
-});
-
 const numberFormatter = new Intl.NumberFormat("vi-VN");
 
-const formatCurrency = (amount: number) => currencyFormatter.format(amount);
 const formatNumber = (num: number) => numberFormatter.format(num);
 
+/** "hôm nay", "tuần này", "tháng này", "năm này" */
 const getPeriodLabel = (period: string) => {
   switch (period) {
+    case "day":
+      return "hôm nay";
     case "week":
-      return "tuần";
+      return "tuần này";
     case "month":
-      return "tháng";
+      return "tháng này";
     case "year":
-      return "năm";
+      return "năm này";
     default:
-      return "tháng";
+      return "tháng này";
   }
 };
 
@@ -67,9 +67,10 @@ const GrowthIndicator = ({ value }: { value: number }) => {
 export function OverviewCards({
   data,
   period,
+  date,
   lowStockCount,
 }: OverviewCardsProps) {
-  const periodLabel = getPeriodLabel(period);
+  const periodLabel = date ? `ngày ${date.split("-").reverse().join("/")}` : getPeriodLabel(period);
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -85,7 +86,7 @@ export function OverviewCards({
             {formatNumber(data.totalProductsSold)}
           </div>
           <p className="text-xs text-gray-400">
-            {formatNumber(data.currentPeriodSales)} trong {periodLabel} này
+            {formatNumber(data.currentPeriodSales)} trong {periodLabel}
           </p>
           <GrowthIndicator value={data.salesGrowth} />
         </CardContent>
@@ -94,16 +95,16 @@ export function OverviewCards({
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-y-0 pb-2">
           <CardTitle className="text-sm font-medium text-gray-300">
-            Tổng doanh thu
+            Tổng doanh số
           </CardTitle>
           <DollarSign className="size-4 text-gray-400" />
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold text-white">
-            {formatCurrency(data.totalRevenue)}
+            {formatK(data.totalRevenue)}
           </div>
           <p className="text-xs text-gray-400">
-            {formatCurrency(data.currentPeriodRevenue)} trong {periodLabel} này
+            {formatK(data.currentPeriodRevenue)} trong {periodLabel}
           </p>
           <GrowthIndicator value={data.revenueGrowth} />
         </CardContent>
@@ -112,7 +113,7 @@ export function OverviewCards({
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-y-0 pb-2">
           <CardTitle className="text-sm font-medium text-gray-300">
-            Đơn hàng {periodLabel} này
+            Đơn hàng {periodLabel}
           </CardTitle>
           <ShoppingCart className="size-4 text-gray-400" />
         </CardHeader>

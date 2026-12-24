@@ -221,7 +221,7 @@ export function useDashboard(): UseDashboardReturn {
           ?.then((revenue) => {
             setRevenueData(revenue);
           })
-          .catch(() => { setError((prev) => prev || "Không thể tải dữ liệu doanh thu"); })
+          .catch(() => { setError((prev) => prev || "Không thể tải dữ liệu doanh số"); })
           .finally(() => setRevenueLoading(false));
       }
 

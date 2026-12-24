@@ -28,6 +28,15 @@ export interface ValidationErrors {
   [key: string]: string;
 }
 
+/** An existing customer with the same Facebook link as the one being added */
+export interface DuplicateCustomer {
+  id: string;
+  fullName: string;
+  messengerId: string | null;
+  phone: string | null;
+  createdAt: string;
+}
+
 export interface UseCustomerFormOptions {
   initialData?: Partial<CustomerFormData>;
   isEditing?: boolean;
@@ -40,13 +49,17 @@ export interface UseCustomerFormReturn {
   formData: CustomerFormData;
   errors: ValidationErrors;
   isSubmitting: boolean;
+  /** Not empty: nothing was saved, the Facebook link belongs to these customers */
+  duplicates: DuplicateCustomer[];
+  clearDuplicates: () => void;
   updateField: (
     field: keyof CustomerFormData | string,
     value: string | string[] | boolean | Address
   ) => void;
   updateAddress: (field: keyof Address, value: string) => void;
   validateForm: () => boolean;
-  submitForm: () => Promise<void>;
+  /** allowDuplicate: add the customer even though the Facebook link is already used */
+  submitForm: (allowDuplicate?: boolean) => Promise<void>;
   resetForm: () => void;
 }
 
@@ -83,6 +96,8 @@ export function useCustomerForm(
 
   const [errors, setErrors] = useState<ValidationErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [duplicates, setDuplicates] = useState<DuplicateCustomer[]>([]);
+  const clearDuplicates = useCallback(() => setDuplicates([]), []);
 
   const updateField = useCallback(
     (
@@ -157,7 +172,8 @@ export function useCustomerForm(
     return Object.keys(newErrors).length === 0;
   }, [formData, isEditing]);
 
-  const submitForm = useCallback(async () => {
+  const submitForm = useCallback(async (allowDuplicate = false) => {
+    setDuplicates([]);
     if (!validateForm()) {
       toast.error("Vui lòng kiểm tra lại thông tin");
       return;
@@ -175,6 +191,7 @@ export function useCustomerForm(
 
       interface CustomerPayload {
         messengerId: string | null;
+        allowDuplicate?: boolean;
         zaloId: string | null;
         fullName: string;
         phoneNumber: string;
@@ -197,6 +214,7 @@ export function useCustomerForm(
         phoneNumber: formData.phoneNumber.trim(),
         notes: formData.notes.trim() || null,
         isVip: formData.isVip,
+        ...(!isEditing && allowDuplicate ? { allowDuplicate: true } : {}),
       };
 
       // Only include address when creating new customer (not when editing)
@@ -225,6 +243,12 @@ export function useCustomerForm(
       });
 
       const data = await response.json();
+
+      if (response.status === 409 && data.error?.code === "DUPLICATE_FACEBOOK") {
+        setDuplicates(data.error.details?.customers ?? []);
+        toast.warning("Khách bị trùng link Facebook, chưa tạo khách mới");
+        return;
+      }
 
       if (!response.ok || !data.success) {
         const errorMsg =
@@ -283,6 +307,8 @@ export function useCustomerForm(
     formData,
     errors,
     isSubmitting,
+    duplicates,
+    clearDuplicates,
     updateField,
     updateAddress,
     validateForm,

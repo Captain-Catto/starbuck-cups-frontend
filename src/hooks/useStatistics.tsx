@@ -1,6 +1,7 @@
-import { useReducer, useEffect, useCallback } from "react";
+import { useReducer, useEffect, useCallback, useRef } from "react";
 import { useAppSelector } from "@/store";
 import { getAdminToken } from "@/lib/admin-token";
+import type { OrderValueStats } from "@/components/admin/statistics/OrderValueTable";
 
 export interface StatisticsData {
   period: string;
@@ -19,6 +20,8 @@ export interface StatisticsData {
     name: string;
     capacity: string;
     totalSold: number;
+    slug?: string;
+    imageUrl?: string | null;
   }>;
   topCustomers: Array<{
     id: string;
@@ -28,6 +31,8 @@ export interface StatisticsData {
     zaloId?: string;
     totalSpent: number;
   }>;
+  /** Missing when the backend is older than this page */
+  orderValues?: OrderValueStats;
   lowStockProducts: Array<{
     id: string;
     name: string;
@@ -136,7 +141,8 @@ export function invalidateStatisticsCache() {
   statisticsInFlight.clear();
 }
 
-export const useStatistics = (period: "week" | "month" | "year" = "month") => {
+/** With a date ("YYYY-MM-DD"), the period numbers are for that day instead of the current period. */
+export const useStatistics = (period: "day" | "week" | "month" | "year" = "month", date = "") => {
   const statisticsUrl = "/api/admin/dashboard/statistics";
   const [{ data, loading, error }, dispatch] = useReducer(
     statisticsReducer,
@@ -147,13 +153,16 @@ export const useStatistics = (period: "week" | "month" | "year" = "month") => {
   const hasToken = useAppSelector((state) => Boolean(state.auth.token));
 
   const getCacheKey = useCallback(
-    (selectedPeriod: string) => `${hasToken ? "session" : "guest"}:${selectedPeriod}`,
-    [hasToken]
+    (selectedPeriod: string) => `${hasToken ? "session" : "guest"}:${date || selectedPeriod}`,
+    [hasToken, date]
   );
+  // What the page shows now, so a slow answer for an earlier choice is not shown over it
+  const latestKey = useRef("");
 
   const fetchStatistics = useCallback(
     async (selectedPeriod: string, forceRefresh = false) => {
       const cacheKey = getCacheKey(selectedPeriod);
+      latestKey.current = cacheKey;
       const cached = statisticsCache.get(cacheKey);
       const hasCachedData = Boolean(cached);
 
@@ -182,7 +191,7 @@ export const useStatistics = (period: "week" | "month" | "year" = "month") => {
         }
 
         if (!statisticsInFlight.has(cacheKey) || forceRefresh) {
-          const request = fetch(`${statisticsUrl}?period=${selectedPeriod}`, {
+          const request = fetch(`${statisticsUrl}?period=${selectedPeriod}${date ? `&date=${date}` : ""}`, {
             headers: {
               Authorization: `Bearer ${token}`,
               "Content-Type": "application/json",
@@ -209,8 +218,10 @@ export const useStatistics = (period: "week" | "month" | "year" = "month") => {
         }
 
         const freshData = await statisticsInFlight.get(cacheKey)!;
+        if (latestKey.current !== cacheKey) return;
         dispatch({ type: "FETCH_SUCCESS", payload: freshData });
       } catch (err) {
+        if (latestKey.current !== cacheKey) return;
         // Keep stale data visible when background revalidation fails
         dispatch({
           type: "FETCH_ERROR",
@@ -223,7 +234,7 @@ export const useStatistics = (period: "week" | "month" | "year" = "month") => {
         });
       }
     },
-    [getCacheKey, statisticsUrl]
+    [getCacheKey, statisticsUrl, date]
   );
 
   useEffect(() => {

@@ -4,8 +4,11 @@ import React from "react";
 import {
   useCustomerForm,
   type CustomerFormData,
+  type DuplicateCustomer,
 } from "@/hooks/business/useCustomerForm";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { ConfirmModal } from "@/components/admin/ConfirmModal";
 
 interface CustomerFormProps {
   initialData?: Partial<CustomerFormData>;
@@ -25,6 +28,52 @@ function GeneralError({ message }: { message?: string }) {
     <div className="mb-6 p-4 bg-red-900/20 border border-red-700 rounded-lg">
       <p className="text-red-400">{message}</p>
     </div>
+  );
+}
+
+/** The Facebook link is already saved on other customers: open them, or add a new one anyway */
+function DuplicateCustomersModal({
+  duplicates,
+  onCancel,
+  onConfirm,
+}: {
+  duplicates: DuplicateCustomer[];
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  if (!duplicates.length) return null;
+
+  return (
+    <ConfirmModal
+      show
+      action="toggle"
+      title="Khách bị trùng"
+      subtitle="Link Facebook này đã có, chưa tạo khách mới"
+      confirmLabel="Vẫn tạo mới"
+      cancelLabel="Quay lại sửa"
+      onCancel={onCancel}
+      onConfirm={onConfirm}
+    >
+      <ul className="max-h-[50vh] space-y-2 overflow-y-auto">
+        {duplicates.map((c) => (
+          <li key={c.id} className="rounded-lg border border-gray-600 bg-gray-700 p-3">
+            <p className="font-medium text-white break-words">{c.fullName || "Chưa có tên"}</p>
+            <p className="text-sm text-gray-300">
+              {c.phone || "Chưa có số điện thoại"} · tạo ngày{" "}
+              {new Date(c.createdAt).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}
+            </p>
+            {c.messengerId && <p className="text-xs text-gray-400 break-all">{c.messengerId}</p>}
+            <Link
+              href={`/admin/customers/${c.id}`}
+              target="_blank"
+              className="mt-2 inline-block text-sm text-green-400 underline hover:text-green-300"
+            >
+              Mở khách này (tab mới)
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </ConfirmModal>
   );
 }
 
@@ -342,7 +391,7 @@ export function CustomerForm({
   isEditing = false,
   customerId,
 }: CustomerFormProps) {
-  const { formData, errors, isSubmitting, updateField, submitForm } =
+  const { formData, errors, isSubmitting, duplicates, clearDuplicates, updateField, submitForm } =
     useCustomerForm({
       initialData,
       isEditing,
@@ -364,6 +413,11 @@ export function CustomerForm({
       </div>
 
       <GeneralError message={errors.general} />
+      <DuplicateCustomersModal
+        duplicates={duplicates}
+        onCancel={clearDuplicates}
+        onConfirm={() => void submitForm(true)}
+      />
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <BasicInfoSection

@@ -1,5 +1,6 @@
 "use client";
 
+import { formatK } from "@/lib/revenueFormula";
 import { memo, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -33,9 +34,6 @@ const statusConfig: Record<string, { label: string; color: string }> = {
   delivered: { label: "Đã giao", color: "bg-gray-700 text-white" },
   cancelled: { label: "Đã hủy", color: "bg-gray-800 text-white" },
 };
-
-const viCurrencyFormatter = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" });
-const formatCurrency = (amount: string) => viCurrencyFormatter.format(Number(amount));
 
 const formatDate = (dateString: string) => {
   return new Date(dateString).toLocaleDateString("vi-VN", {
@@ -179,7 +177,7 @@ const OrderRow = memo(
         <td className="px-6 py-4 whitespace-nowrap">
           <div>
             <div className="text-sm font-medium text-white">
-              {formatCurrency(order.totalAmount)}
+              {formatK(order.totalAmount)}
             </div>
             <div className="text-xs text-gray-300">
               {order.orderType === "PRODUCT"
@@ -238,7 +236,7 @@ const OrderCard = memo(
             </div>
             <div className="shrink-0 text-right">
               <div className="text-sm font-semibold text-white">
-                {formatCurrency(order.totalAmount)}
+                {formatK(order.totalAmount)}
               </div>
               <div className="mt-0.5 text-xs text-gray-300">
                 {order.orderType === "PRODUCT"
@@ -365,7 +363,7 @@ export function OrderList(props: OrderListProps) {
               <th className="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">
                 <div className="flex items-center gap-2">
                   <CircleDollarSign className="size-4" />
-                  Tổng tiền
+                  Doanh số
                 </div>
               </th>
               <th className="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">

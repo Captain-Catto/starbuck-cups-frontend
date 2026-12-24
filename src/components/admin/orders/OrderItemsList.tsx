@@ -141,7 +141,7 @@ export const OrderItemsList = memo(function OrderItemsList({
                     </div>
                     <div>
                       <span className="block text-xs font-medium text-gray-700 mb-1">
-                        Thành tiền
+                        Doanh số
                       </span>
                       <div className="px-3 py-2 bg-gray-700 border border-gray-700 rounded text-sm font-medium text-white">
                         {formatCurrency(displayQty * displayPrice)}

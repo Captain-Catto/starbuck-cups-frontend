@@ -53,6 +53,13 @@ const TopCustomersList = dynamic(
     })),
   { loading: () => <div className="bg-gray-800 rounded-lg h-64 animate-pulse border border-gray-700" /> }
 );
+const OrderValueTable = dynamic(
+  () =>
+    import("@/components/admin/statistics/OrderValueTable").then((mod) => ({
+      default: mod.OrderValueTable,
+    })),
+  { loading: () => <div className="bg-gray-800 rounded-lg h-64 animate-pulse border border-gray-700" /> }
+);
 const LowStockAlert = dynamic(
   () =>
     import("@/components/admin/statistics/LowStockAlert").then((mod) => ({
@@ -82,13 +89,34 @@ const TopConversionProducts = dynamic(
   { loading: () => <div className="bg-gray-800 rounded-lg h-64 animate-pulse border border-gray-700" /> }
 );
 
+/** Today in Vietnam as "YYYY-MM-DD" */
+const vnToday = () => new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
+
+const FIRST_DAY = "2024-01-01";
+
+const PERIODS = [
+  { value: "day", label: "Ngày" },
+  { value: "week", label: "Tuần" },
+  { value: "month", label: "Tháng" },
+  { value: "year", label: "Năm" },
+] as const;
+
+const periodButtonClass = (active: boolean) =>
+  `px-4 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
+    active ? "bg-gray-700 text-white" : "bg-gray-800 text-gray-400 hover:text-gray-300"
+  }`;
+
 export default function StatisticsPage() {
-  const [period, setPeriod] = useState<"week" | "month" | "year">("month");
+  const [period, setPeriod] = useState<"day" | "week" | "month" | "year">("month");
+  // A chosen day ("YYYY-MM-DD") takes over from the period; "" when none
+  const [date, setDate] = useState("");
+  // What is in the date box, which may be half typed
+  const [dateText, setDateText] = useState("");
   const [clickedProductsPage, setClickedProductsPage] = useState(1);
   const [conversionProductsPage, setConversionProductsPage] = useState(1);
   const [enableAnalyticsFetch, setEnableAnalyticsFetch] = useState(false);
   const analyticsSectionRef = useRef<HTMLDivElement | null>(null);
-  const { data, loading, error, fetchStatistics } = useStatistics(period);
+  const { data, loading, error, fetchStatistics } = useStatistics(period, date);
 
   useEffect(() => {
     if (!data?.productAnalytics || enableAnalyticsFetch) {
@@ -126,8 +154,16 @@ export default function StatisticsPage() {
   const { products: conversionProducts, totalPages: conversionTotalPages, loading: conversionLoading } =
     useTopConversionProducts(10, conversionProductsPage, enableAnalyticsFetch);
 
-  const handlePeriodChange = (newPeriod: "week" | "month" | "year") => {
+  const handlePeriodChange = (newPeriod: "day" | "week" | "month" | "year") => {
     setPeriod(newPeriod);
+    setDate("");
+    setDateText("");
+  };
+
+  const handleDateChange = (value: string) => {
+    setDateText(value);
+    // Typing a year goes through 0002, 0020...: wait for a real day
+    if (value === "" || (value >= FIRST_DAY && value <= vnToday())) setDate(value);
   };
 
   const handleClickedProductsPageChange = (page: number) => {
@@ -138,79 +174,84 @@ export default function StatisticsPage() {
     setConversionProductsPage(page);
   };
 
-  if (loading) {
-    return <StatisticsLoading />;
-  }
-
-  if (error) {
-    return <ErrorMessage error={error} onRetry={() => fetchStatistics(period)} />;
-  }
-
-  if (!data) {
-    return (
-      <ErrorMessage
-        error="Không có dữ liệu thống kê"
-        onRetry={() => fetchStatistics(period)}
-      />
-    );
-  }
-
-  return (
-    <div className="space-y-6">
+  // Stays on screen while numbers load or fail, so another day or period can still be picked
+  const header = (
+    <>
       <PageHeader
         title="Thống kê"
         description="Báo cáo chi tiết về doanh số, khách hàng và sản phẩm"
       />
 
       {/* Period Selector */}
-      <div className="flex gap-x-2">
-        <button type="button"
-          onClick={() => handlePeriodChange("week")}
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-            period === "week"
-              ? "bg-gray-700 text-white"
-              : "bg-gray-800 text-gray-400 hover:text-gray-300"
-          } cursor-pointer`}
-        >
-          Tuần
-        </button>
-        <button type="button"
-          onClick={() => handlePeriodChange("month")}
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-            period === "month"
-              ? "bg-gray-700 text-white"
-              : "bg-gray-800 text-gray-400 hover:text-gray-300"
-          } cursor-pointer`}
-        >
-          Tháng
-        </button>
-        <button type="button"
-          onClick={() => handlePeriodChange("year")}
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-            period === "year"
-              ? "bg-gray-700 text-white"
-              : "bg-gray-800 text-gray-400 hover:text-gray-300"
-          } cursor-pointer`}
-        >
-          Năm
-        </button>
+      <div className="flex flex-wrap items-center gap-2">
+        {PERIODS.map(({ value, label }) => (
+          <button
+            key={value}
+            type="button"
+            onClick={() => handlePeriodChange(value)}
+            aria-pressed={!date && period === value}
+            className={periodButtonClass(!date && period === value)}
+          >
+            {label}
+          </button>
+        ))}
+        <input
+          type="date"
+          aria-label="Xem thống kê của một ngày"
+          title="Chọn một ngày để xem"
+          value={dateText}
+          min={FIRST_DAY}
+          max={vnToday()}
+          onChange={(e) => handleDateChange(e.target.value)}
+          className={`h-9 rounded-lg border px-3 text-sm font-medium [color-scheme:dark] ${
+            date ? "border-gray-500 bg-gray-700 text-white" : "border-gray-700 bg-gray-800 text-gray-400"
+          }`}
+        />
       </div>
+    </>
+  );
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        {header}
+        <StatisticsLoading />
+      </div>
+    );
+  }
+
+  if (error || !data) {
+    return (
+      <div className="space-y-6">
+        {header}
+        <ErrorMessage error={error || "Không có dữ liệu thống kê"} onRetry={() => fetchStatistics(period)} />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {header}
 
       {/* Overview Cards */}
       <OverviewCards
         data={data.overview}
         period={period}
+        date={date}
         lowStockCount={data.lowStockProducts?.length || 0}
       />
 
       {/* Revenue Trend */}
-      <RevenueTrend data={data.revenueTrend} period={period} />
+      <RevenueTrend data={data.revenueTrend} period={date ? "day" : period} />
 
       {/* Top Selling Products & Top Customers */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <TopSellingProducts products={data.topSellingProducts} />
         <TopCustomersList customers={data.topCustomers} />
       </div>
+
+      {/* Order values customers usually buy at */}
+      {data.orderValues && <OrderValueTable data={data.orderValues} />}
 
       {/* Low Stock Products Alert */}
       <LowStockAlert />

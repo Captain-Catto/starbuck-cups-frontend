@@ -1,4 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { formatK } from "@/lib/revenueFormula";
 import { MessageCircle, Phone } from "lucide-react";
 import Link from "next/link";
 
@@ -15,15 +16,12 @@ interface TopCustomersListProps {
   customers: TopCustomer[];
 }
 
-const viCurrencyFormatter = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" });
-const formatCurrency = (amount: number) => viCurrencyFormatter.format(amount);
-
 export function TopCustomersList({ customers }: TopCustomersListProps) {
   return (
     <Card>
       <CardHeader>
         <CardTitle className="text-white">
-          Khách hàng chi tiêu cao nhất
+          Khách hàng có doanh số cao nhất
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -65,7 +63,7 @@ export function TopCustomersList({ customers }: TopCustomersListProps) {
                 </div>
               </div>
               <span className="font-bold text-green-400">
-                {formatCurrency(customer.totalSpent)}
+                {formatK(customer.totalSpent)}
               </span>
             </div>
           ))}

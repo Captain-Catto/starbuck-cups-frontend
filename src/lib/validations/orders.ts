@@ -22,8 +22,8 @@ export const orderSchema = z.object({
   customDescription: z.string().max(5000, 'Mô tả không được quá 5000 ký tự').optional(),
   items: z.array(orderItemSchema).optional(),
   totalAmount: z.number()
-    .min(0, 'Tổng tiền không được âm')
-    .max(1000000000, 'Tổng tiền không được quá 1 tỷ VND'),
+    .min(0, 'Doanh số không được âm')
+    .max(1000000000, 'Doanh số không được quá 1 tỷ VND'),
   shippingCost: z.number()
     .min(0, 'Phí vận chuyển không được âm')
     .max(10000000, 'Phí vận chuyển không được quá 10 triệu VND'),
@@ -237,13 +237,13 @@ export const validateOrderBusinessRules = (orderData: OrderFormData): {
     }, 0);
 
     if (Math.abs(calculatedTotal - orderData.totalAmount) > 0.01) {
-      errors.push('Tổng tiền không khớp với tính toán từ các sản phẩm');
+      errors.push('Doanh số không khớp với tính toán từ các sản phẩm');
     }
   }
 
   // Check reasonable total amounts
   if (orderData.totalAmount > 50000000) { // 50 million VND
-    errors.push('Tổng tiền đơn hàng quá lớn, vui lòng kiểm tra lại');
+    errors.push('Doanh số đơn hàng quá lớn, vui lòng kiểm tra lại');
   }
 
   // Check shipping cost reasonableness
