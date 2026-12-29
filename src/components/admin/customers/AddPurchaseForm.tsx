@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Plus, Trash2, ShoppingBag, Save, MapPin } from "lucide-react";
 import { getAdminAuthHeaders } from "@/lib/admin-token";
+import { formatHot, hotColor } from "@/components/admin/products/ProductHotModal";
 import { formatPoints } from "@/lib/customerTier";
 import { formatK, isPlainAmount, parseRevenueFormula, toThousands } from "@/lib/revenueFormula";
 
@@ -14,6 +15,8 @@ export interface FoundProduct {
   name: string;
   unitPrice?: number | string;
   contributionPoints?: number | string;
+  /** Độ hot, shown in the search results once rated */
+  hotLevel?: number | string;
   capacity?: { name: string } | null;
   productImages?: { url: string }[];
 }
@@ -347,7 +350,17 @@ export function AddPurchaseForm({
                 {p.productImages?.[0]?.url && (
                   <OptimizedImage src={p.productImages[0].url} alt="" width={32} height={32} className="size-8 shrink-0 rounded object-cover" />
                 )}
-                <span className="min-w-0 flex-1 truncate">{p.name}</span>
+                <span className="flex min-w-0 flex-1 items-center gap-2">
+                  <span className="min-w-0 break-words sm:truncate">{p.name}</span>
+                  {Number(p.hotLevel) > 0 && (
+                    <span
+                      title="Độ hot"
+                      className={`shrink-0 rounded-md border border-gray-600 px-1.5 py-0.5 text-xs font-semibold tabular-nums ${hotColor(Number(p.hotLevel))}`}
+                    >
+                      Hot {formatHot(Number(p.hotLevel))}
+                    </span>
+                  )}
+                </span>
                 <span className="shrink-0 text-xs text-gray-400">
                   {Number(p.unitPrice) > 0 && `${formatK(Number(p.unitPrice))} · `}
                   {formatPoints(p.contributionPoints ?? 1)} điểm
