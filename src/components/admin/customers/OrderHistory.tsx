@@ -13,7 +13,8 @@ import { getFirstProductImage } from "@/lib/utils/image";
 import { formatK, toThousands } from "@/lib/revenueFormula";
 import { useRole } from "@/hooks/useRole";
 import { PERMISSIONS } from "@/lib/permissions";
-import { AddPurchaseForm, addressLabel, type EditablePurchase } from "./AddPurchaseForm";
+import { formatHot, hotColor } from "@/components/admin/products/ProductHotModal";
+import { AddPurchaseForm, addressLabel, hotLabel, type EditablePurchase, type PurchaseHot } from "./AddPurchaseForm";
 
 interface ProductSnapshot {
   id?: string;
@@ -24,6 +25,8 @@ interface ProductSnapshot {
   revenueFormula?: string;
   /** Giảm giá / hỗ trợ on the line, VND */
   discount?: number;
+  /** Độ hot rating (lô) it was sold at, when one was picked */
+  hot?: PurchaseHot | null;
   price?: number;
   name: string;
   capacity?: {
@@ -162,6 +165,24 @@ const DEFAULT_MANUAL_NOTE = "Nhập tay từ trang khách hàng";
 /** Purchases recorded from the customer page (MUA…) are edited here; other orders in the Orders page. */
 const isManual = (order: Order) => Boolean(order.orderNumber?.startsWith("MUA"));
 
+/** The độ hot (lô) a line was sold at: điểm and day, then số lượng nhập and note */
+function HotAtPurchase({ hot }: { hot: PurchaseHot }) {
+  return (
+    <div className="w-36" title={hotLabel(hot)}>
+      <div className="whitespace-nowrap">
+        <b className={hotColor(hot.level)}>{formatHot(hot.level)}</b>
+        {" · "}
+        {hot.loggedOn.split("-").reverse().join("/")}
+      </div>
+      {(hot.quantity || hot.note) && (
+        <div className="truncate text-xs text-gray-400">
+          {[hot.quantity ? `nhập ${hot.quantity}` : "", hot.note].filter(Boolean).join(" · ")}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function toEditable(order: Order): EditablePurchase {
   return {
     orderId: order.id,
@@ -186,6 +207,7 @@ function toEditable(order: Order): EditablePurchase {
         quantity,
         formula: snap.revenueFormula || toThousands(total),
         points: Number(item.contributionPoints ?? 1) || 0,
+        hot: snap.hot,
       };
     }),
   };
@@ -435,11 +457,19 @@ export function OrderHistory({
                               ) : (
                                 <div className="size-8 shrink-0 rounded bg-gray-700" />
                               )}
-                              <div className="min-w-0">
+                              <div className="min-w-0 sm:flex sm:items-center sm:gap-2">
                                 <div className="line-clamp-1 text-gray-200" title={name}>
                                   {name}
                                   {q > 1 && <span className="ml-1 text-gray-400">×{q}</span>}
                                 </div>
+                                {item.productSnapshot?.hot && (
+                                  <span
+                                    title={`Độ hot lúc mua: ${hotLabel(item.productSnapshot.hot)}`}
+                                    className={`inline-block shrink-0 whitespace-nowrap rounded-md border border-gray-600 px-1.5 py-0.5 text-xs font-semibold tabular-nums ${hotColor(item.productSnapshot.hot.level)}`}
+                                  >
+                                    Hot {formatHot(item.productSnapshot.hot.level)}
+                                  </span>
+                                )}
                               </div>
                             </div>
                           );
@@ -523,6 +553,7 @@ export function OrderHistory({
                           <thead className="whitespace-nowrap text-left text-xs text-gray-400">
                             <tr>
                               <th className="py-1 pr-6 font-medium">Sản phẩm</th>
+                              <th className="hidden px-4 py-1 font-medium sm:table-cell">Độ hot lúc mua</th>
                               <th className="px-4 py-1 text-right font-medium">SL</th>
                               <th className="px-4 py-1 text-right font-medium">Doanh số</th>
                               <th className="px-4 py-1 font-medium">Công thức (nghìn đ)</th>
@@ -542,6 +573,15 @@ export function OrderHistory({
                                     <div className="max-w-md truncate" title={item.product?.name || snap?.name}>
                                       {item.product?.name || snap?.name || "Sản phẩm"}
                                     </div>
+                                    {snap?.hot && (
+                                      <div className="mt-1 flex gap-2 sm:hidden">
+                                        <span className="text-xs leading-5 text-gray-400">Độ hot</span>
+                                        <HotAtPurchase hot={snap.hot} />
+                                      </div>
+                                    )}
+                                  </td>
+                                  <td className="hidden px-4 py-1.5 text-gray-200 sm:table-cell">
+                                    {snap?.hot ? <HotAtPurchase hot={snap.hot} /> : "—"}
                                   </td>
                                   <td className="px-4 py-1.5 text-right text-gray-200">{q}</td>
                                   <td className="whitespace-nowrap px-4 py-1.5 text-right text-white">{formatCurrency(lineTotal)}</td>

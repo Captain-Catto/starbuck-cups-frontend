@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Plus, Trash2, ShoppingBag, Save, MapPin } from "lucide-react";
 import { getAdminAuthHeaders } from "@/lib/admin-token";
-import { formatHot, hotColor } from "@/components/admin/products/ProductHotModal";
+import { formatHot, hotColor, type HotLog } from "@/components/admin/products/ProductHotModal";
 import { formatPoints } from "@/lib/customerTier";
 import { formatK, isPlainAmount, parseRevenueFormula, toThousands } from "@/lib/revenueFormula";
 
@@ -21,6 +21,23 @@ export interface FoundProduct {
   productImages?: { url: string }[];
 }
 
+/** The độ hot rating (lô) a line was sold at, as copied onto the order */
+export interface PurchaseHot {
+  logId: string;
+  level: number;
+  /** YYYY-MM-DD */
+  loggedOn: string;
+  /** Số lượng nhập of that rating */
+  quantity?: number | null;
+  note?: string | null;
+}
+
+/** One line for a rating: điểm · ngày (giờ ghi) · số lượng nhập · ghi chú */
+export function hotLabel(h: Pick<PurchaseHot, "level" | "loggedOn" | "quantity" | "note">, time = "") {
+  const day = [h.loggedOn.split("-").reverse().join("/"), time].filter(Boolean).join(" ");
+  return [formatHot(h.level), day, h.quantity ? `nhập ${h.quantity}` : "", h.note?.trim()].filter(Boolean).join(" · ");
+}
+
 interface Line {
   key: number;
   product: FoundProduct;
@@ -31,6 +48,10 @@ interface Line {
   points: number;
   /** The points box as typed, so "0." or "0,5" can be typed without being reformatted */
   pointsText?: string;
+  /** Rating (lô) picked; null = none, undefined = not touched yet (a product with a single rating gets that one) */
+  hotLogId?: string | null;
+  /** The rating saved on the order being edited, still offered if it was deleted from the history since */
+  savedHot?: PurchaseHot;
 }
 
 const DEFAULT_ADDRESS = "__default";
@@ -68,7 +89,68 @@ export interface EditablePurchase {
   notes: string;
   /** Copy of the address the order was sent to, as stored on the order */
   address?: PurchaseAddress | null;
-  lines: { product: FoundProduct; quantity: number; formula: string; points: number }[];
+  lines: { product: FoundProduct; quantity: number; formula: string; points: number; hot?: PurchaseHot | null }[];
+}
+
+/** Picks which of the product's độ hot ratings (lô) a line was sold at */
+function HotPicker({
+  productId,
+  logs,
+  saved,
+  value,
+  onChange,
+  onReload,
+  className,
+}: {
+  productId: string;
+  logs?: HotLog[] | "error";
+  saved?: PurchaseHot;
+  value: string;
+  onChange: (logId: string) => void;
+  onReload: (productId: string) => void;
+  className: string;
+}) {
+  if (!productId) return <span className="text-gray-500">—</span>;
+  if (logs === undefined && !saved) return <span className="text-xs text-gray-400">Đang tải…</span>;
+  if (logs === "error" && !saved) {
+    return (
+      <button type="button" onClick={() => onReload(productId)} className="whitespace-nowrap text-xs text-red-400 underline">
+        Không tải được, thử lại
+      </button>
+    );
+  }
+  const list = Array.isArray(logs) ? logs : [];
+  const savedGone = saved && !list.some((log) => log.id === saved.logId) ? saved : null;
+  if (!list.length && !savedGone) return <span className="whitespace-nowrap text-xs text-gray-500">Chưa chấm</span>;
+  // Two ratings that read the same are told apart by when they were entered
+  const plain = list.map((log) => hotLabel(log));
+  const labels = list.map((log, i) =>
+    plain.filter((label) => label === plain[i]).length > 1
+      ? hotLabel(log, new Date(log.createdAt).toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }))
+      : plain[i]
+  );
+  return (
+    <select
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      onFocus={() => onReload(productId)}
+      aria-label="Độ hot lúc khách mua"
+      className={`${className} w-64 ${value ? "font-semibold" : "text-gray-400"}`}
+    >
+      <option value="">Chọn độ hot…</option>
+      {savedGone && (
+        <option value={savedGone.logId}>
+          {hotLabel(savedGone)}
+          {Array.isArray(logs) ? " (đã xoá khỏi lịch sử)" : ""}
+        </option>
+      )}
+      {list.map((log, i) => (
+        <option key={log.id} value={log.id}>
+          {labels[i]}
+        </option>
+      ))}
+    </select>
+  );
 }
 
 /**
@@ -96,7 +178,16 @@ export function AddPurchaseForm({
   const [open, setOpen] = useState(Boolean(source));
   const [date, setDate] = useState(() => editing?.date ?? todayVn());
   const [notes, setNotes] = useState(source?.notes ?? "");
-  const [lines, setLines] = useState<Line[]>(() => (source?.lines ?? []).map((l, i) => ({ ...l, key: -(i + 1) })));
+  const [lines, setLines] = useState<Line[]>(() =>
+    (source?.lines ?? []).map(({ hot, ...l }, i) => ({
+      ...l,
+      key: -(i + 1),
+      // A copy is a new sale, possibly from another lô, so its độ hot is picked again
+      ...(editing && { hotLogId: hot?.logId ?? null, savedHot: hot ?? undefined }),
+    }))
+  );
+  // Each product's ratings, by product id; "error" when they could not be loaded
+  const [hotLogs, setHotLogs] = useState<Record<string, HotLog[] | "error">>({});
   const [deleting, setDeleting] = useState(false);
   // "" = no address; a new purchase picks the default address once the list loads
   const [addressId, setAddressId] = useState<string>(() => (source ? (source.address?.addressId ?? "") : DEFAULT_ADDRESS));
@@ -135,6 +226,30 @@ export function AddPurchaseForm({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (open) loadAddresses();
   }, [open, loadAddresses]);
+
+  // Loaded when a product is added and again when its picker is focused, so a new rating shows up
+  const loadHotLogs = useCallback(async (productId: string) => {
+    try {
+      const res = await fetch(`/api/admin/products/${productId}/hot-logs`, { headers: getAdminAuthHeaders() });
+      const data = await res.json();
+      if (!res.ok || !data?.success) throw new Error();
+      const logs: HotLog[] = data.data ?? [];
+      setHotLogs((prev) => ({ ...prev, [productId]: logs }));
+      if (logs.length === 1) {
+        setLines((prev) =>
+          prev.map((l) => (l.product.id === productId && l.hotLogId === undefined ? { ...l, hotLogId: logs[0].id } : l))
+        );
+      }
+    } catch {
+      setHotLogs((prev) => (Array.isArray(prev[productId]) ? prev : { ...prev, [productId]: "error" }));
+    }
+  }, []);
+
+  // Products the form starts with (editing or copying an order)
+  const startProductIds = useRef([...new Set((source?.lines ?? []).map((l) => l.product.id).filter(Boolean))]);
+  useEffect(() => {
+    startProductIds.current.forEach((id) => loadHotLogs(id));
+  }, [loadHotLogs]);
 
   // The order's saved address when it is no longer in the customer's list (edited or deleted since)
   const savedAddress =
@@ -182,6 +297,7 @@ export function AddPurchaseForm({
     ]);
     setQuery("");
     setResults([]);
+    loadHotLogs(product.id);
   };
 
   /** A line with only a doanh số, for loading old totals when the products are not known */
@@ -250,6 +366,7 @@ export function AddPurchaseForm({
           items: lines.map((l) => ({
             productId: l.product.id || undefined,
             name: l.product.id ? undefined : l.product.name.trim() || undefined,
+            hotLogId: l.product.id ? (l.hotLogId ?? null) : undefined,
             quantity: l.quantity,
             revenue: parsed.get(l.key)?.total ?? 0,
             formula: l.formula.trim(),
@@ -387,6 +504,9 @@ export function AddPurchaseForm({
             <thead className="text-left text-xs uppercase tracking-wide text-gray-400">
               <tr>
                 <th className="py-2 pr-3 font-medium">Sản phẩm</th>
+                <th className="hidden py-2 pr-3 font-medium sm:table-cell" title="Khách mua lúc sản phẩm ở độ hot nào (lô nào)">
+                  Độ hot
+                </th>
                 <th className="py-2 pr-3 font-medium">SL</th>
                 <th className="py-2 pr-3 font-medium" title="Nghìn đồng, gõ được phép cộng trừ như trong Sheet: 1310-25+900. Phần trừ được tính là giảm / hỗ trợ.">
                   Doanh số (nghìn đ)
@@ -416,6 +536,32 @@ export function AddPurchaseForm({
                       <span className="truncate">{l.product.name}</span>
                     </div>
                     )}
+                    {/* Phones: under the name, since the column would be off screen */}
+                    {l.product.id && (
+                      <div className="mt-2 flex items-center gap-2 sm:hidden">
+                        <span className="shrink-0 text-xs text-gray-400">Độ hot</span>
+                        <HotPicker
+                          productId={l.product.id}
+                          logs={hotLogs[l.product.id]}
+                          saved={l.savedHot}
+                          value={l.hotLogId ?? ""}
+                          onChange={(id) => update(l.key, { hotLogId: id || null })}
+                          onReload={loadHotLogs}
+                          className={input}
+                        />
+                      </div>
+                    )}
+                  </td>
+                  <td className="hidden py-2 pr-3 sm:table-cell">
+                    <HotPicker
+                      productId={l.product.id}
+                      logs={hotLogs[l.product.id]}
+                      saved={l.savedHot}
+                      value={l.hotLogId ?? ""}
+                      onChange={(id) => update(l.key, { hotLogId: id || null })}
+                      onReload={loadHotLogs}
+                      className={input}
+                    />
                   </td>
                   <td className="py-2 pr-3">
                     <input
