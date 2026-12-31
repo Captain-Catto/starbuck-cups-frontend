@@ -4,7 +4,6 @@ import { useState, useCallback } from "react";
 import dynamic from "next/dynamic";
 import { Plus, Download } from "lucide-react";
 import Link from "next/link";
-import { useOrderStats } from "@/hooks/admin/useOrderStats";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { useRole } from "@/hooks/useRole";
 import { PERMISSIONS } from "@/lib/permissions";
@@ -15,25 +14,6 @@ const OrderList = dynamic(
       default: mod.OrderList,
     })),
   { loading: () => <div className="h-96 bg-gray-800 rounded-lg animate-pulse" /> }
-);
-
-const OrderStatsCards = dynamic(
-  () =>
-    import("@/components/admin/orders/OrderStatsCards").then((mod) => ({
-      default: mod.OrderStatsCards,
-    })),
-  {
-    loading: () => (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {["a", "b", "c", "d"].map((id) => (
-          <div
-            key={id}
-            className="h-28 bg-gray-800 rounded-lg border border-gray-700 animate-pulse"
-          />
-        ))}
-      </div>
-    ),
-  }
 );
 
 const OrderFilters = dynamic(
@@ -55,13 +35,6 @@ export default function OrdersPage() {
     priceRange: "",
     freeShipping: "",
   });
-
-  const {
-    displayStats,
-    loading: statsLoading,
-    error: statsError,
-    fetchStats,
-  } = useOrderStats();
 
   const handleSearchChange = useCallback((value: string) => {
     setFilters((prev) => ({ ...prev, searchTerm: value }));
@@ -106,14 +79,6 @@ export default function OrdersPage() {
             )}
           </div>
         }
-      />
-
-      {/* Order Statistics */}
-      <OrderStatsCards
-        displayStats={displayStats}
-        loading={statsLoading}
-        error={statsError}
-        onRetry={fetchStats}
       />
 
       {/* Filters */}

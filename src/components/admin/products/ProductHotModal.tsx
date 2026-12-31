@@ -295,7 +295,7 @@ export function ProductHotModal({
                 const prev = logs[i + 1];
                 const diff = prev ? log.level - prev.level : 0;
                 return (
-                  <li key={log.id} className="flex items-center gap-3 px-3 py-2 text-sm">
+                  <li key={log.id} className="flex items-start gap-3 px-3 py-2 text-sm">
                     <span className="w-20 shrink-0 tabular-nums text-gray-300">{formatDay(log.loggedOn)}</span>
                     <span className={`w-14 shrink-0 font-bold tabular-nums ${hotColor(log.level)}`}>
                       {formatHot(log.level)}
@@ -304,7 +304,7 @@ export function ProductHotModal({
                       {prev ? (diff > 0 ? `▲${formatHot(diff)}` : diff < 0 ? `▼${formatHot(-diff)}` : "–") : ""}
                     </span>
                     <span className="w-16 shrink-0 text-xs tabular-nums text-sky-300">{log.quantity ? `nhập ${log.quantity}` : ""}</span>
-                    <span className="min-w-0 flex-1 truncate text-gray-400" title={log.note ?? undefined}>
+                    <span className="min-w-0 flex-1 whitespace-pre-wrap break-words text-gray-400">
                       {log.note || ""}
                     </span>
                     {log.createdBy && <span className="hidden shrink-0 text-xs text-gray-500 sm:inline">{log.createdBy}</span>}

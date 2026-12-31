@@ -23,10 +23,18 @@ const formatPercent = (part: number, total: number) =>
 /**
  * How often customers buy in each order value range. Amounts are doanh số in nghìn đ, like the
  * customer pages. A row opens the list of its customers; with `customer`, whose orders the table then covers,
- * it opens the orders themselves.
+ * it opens the orders themselves. `timeQuery` is the time the numbers cover, for the list of customers.
  */
-export function OrderValueTable({ data, customer }: { data: OrderValueStats; customer?: { id: string; year: number | null } }) {
-  const period = !customer ? "từ trước tới nay" : customer.year === null ? "tất cả các năm" : `năm ${customer.year}`;
+export function OrderValueTable({
+  data,
+  customer,
+  timeQuery = "",
+}: {
+  data: OrderValueStats;
+  customer?: { id: string; year: number | null };
+  timeQuery?: string;
+}) {
+  const period = !customer ? "trong khoảng thời gian đang xem" : customer.year === null ? "tất cả các năm" : `năm ${customer.year}`;
   const listName = customer ? "đơn" : "khách";
   // The range whose customers (or orders) are listed
   const [openRange, setOpenRange] = useState<OrderValueRange | null>(null);
@@ -99,7 +107,7 @@ export function OrderValueTable({ data, customer }: { data: OrderValueStats; cus
           </table>
         </div>
       </CardContent>
-      {openRange && !customer && <OrderValueCustomersModal range={openRange} onClose={closeList} />}
+      {openRange && !customer && <OrderValueCustomersModal range={openRange} timeQuery={timeQuery} onClose={closeList} />}
       {openRange && customer && (
         <OrderValueOrdersModal customerId={customer.id} year={customer.year} period={period} range={openRange} onClose={closeList} />
       )}

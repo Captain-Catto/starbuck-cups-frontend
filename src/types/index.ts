@@ -68,6 +68,8 @@ export interface Product {
   isFeatured?: boolean; // ✅ NEW FIELD for Featured products
   /** Độ hot 0–10 from the admin's latest rating (history in product_hot_logs) */
   hotLevel?: number;
+  /** Admin list only: the earliest Độ hot rating */
+  firstHotLevel?: number | null;
   pinnedAt?: string | null; // Set when an admin pins the product to the top
   createdAt: string;
   updatedAt: string;

@@ -55,7 +55,45 @@ export function ConsultationsTable({
 }: ConsultationsTableProps) {
   return (
     <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
-      <div className="overflow-x-auto">
+      {/* Phone: one card per request instead of the wide table */}
+      <ul className="divide-y divide-gray-700 md:hidden">
+        {!loading && consultations.length === 0 && <li className="px-4 py-8 text-center text-sm text-gray-400">Chưa có yêu cầu tư vấn</li>}
+        {consultations.map((consultation) => {
+          const statusInfo = statusConfig[consultation.status as keyof typeof statusConfig];
+          const StatusIcon = statusInfo?.icon ?? Clock;
+          return (
+            <li key={consultation.id} className="flex items-start gap-2 px-4 py-3">
+              <button type="button" onClick={() => onViewConsultation(consultation)} className="min-w-0 flex-1 cursor-pointer text-left">
+                <div className="flex items-center gap-2">
+                  <span className="min-w-0 flex-1 truncate font-medium text-white">{consultation.customerName || "Khách hàng"}</span>
+                  <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${statusInfo?.color ?? "bg-gray-700 text-white"}`}>
+                    <StatusIcon className="size-3" />
+                    {statusInfo?.label ?? consultation.status}
+                  </span>
+                </div>
+                <div className="mt-0.5 text-xs text-gray-400">
+                  {consultation.phoneNumber || "—"} · {new Date(consultation.createdAt).toLocaleDateString("vi-VN")}
+                </div>
+                {consultation.consultationItems.length > 0 && (
+                  <div className="mt-0.5 truncate text-xs text-gray-300">
+                    {consultation.consultationItems.length} SP: {consultation.consultationItems[0]?.productName}
+                    {consultation.consultationItems.length > 1 && "…"}
+                  </div>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => onDeleteConsultation(consultation.id)}
+                className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg text-gray-400 active:bg-gray-700"
+                aria-label="Xóa yêu cầu tư vấn"
+              >
+                <Trash2 className="size-4" />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="hidden overflow-x-auto md:block">
         <table className="min-w-full divide-y divide-gray-700">
           <thead className="bg-gray-700">
             <tr>
@@ -113,7 +151,7 @@ export function ConsultationsTable({
                             {consultation.customerName || "Khách hàng"}
                           </div>
                           <div className="text-sm text-gray-400">
-                            {consultation.phoneNumber || "N/A"}
+                            {consultation.phoneNumber || "—"}
                           </div>
                         </div>
                       </div>
@@ -166,7 +204,7 @@ export function ConsultationsTable({
                         <button type="button"
                           onClick={(e) => { e.stopPropagation(); onDeleteConsultation(consultation.id); }}
                           className="text-white hover:bg-gray-700 p-1 rounded transition-colors cursor-pointer"
-                          title="Xóa consultation"
+                          title="Xóa yêu cầu tư vấn"
                         >
                           <Trash2 className="size-4" />
                         </button>

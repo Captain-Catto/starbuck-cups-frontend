@@ -9,7 +9,6 @@ import {
   Loader2,
   Pin,
   PinOff,
-  Flame,
 } from "lucide-react";
 import type { Product } from "@/types";
 import { ProductStatusBadge } from "@/components/admin/products/ProductStatusBadge";
@@ -30,18 +29,23 @@ function HotButton({ product, compact = false }: { product: ProductListItem; com
   const [open, setOpen] = useState(false);
   const [override, setOverride] = useState<number | null>(null);
   const level = override ?? Number(product.hotLevel ?? 0);
+  const first = product.firstHotLevel ?? null;
   return (
     <>
       <button
         type="button"
         onClick={() => setOpen(true)}
         title="Độ hot: bấm để chấm điểm và xem lịch sử"
-        aria-label={`Độ hot ${formatHot(level)}, bấm để xem lịch sử`}
-        className={`inline-flex cursor-pointer items-center gap-1 rounded-md border border-gray-600 font-semibold tabular-nums hover:border-red-400 hover:bg-gray-700 ${
+        aria-label={`Độ hot ${first != null ? `lần đầu ${formatHot(first)}, ` : ""}hiện tại ${formatHot(level)}, bấm để xem lịch sử`}
+        className={`inline-flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-md border border-gray-600 font-semibold tabular-nums hover:border-red-400 hover:bg-gray-700 ${
           compact ? "px-1.5 py-0.5 text-xs" : "px-2 py-1 text-sm"
         } ${hotColor(level)}`}
       >
-        <Flame className={compact ? "size-3" : "size-4"} aria-hidden />
+        {first != null && first !== level && (
+          <span className="font-normal text-gray-400" title="Độ hot lần đầu">
+            {formatHot(first)}→
+          </span>
+        )}
         {formatHot(level)}
       </button>
       {open && (
@@ -447,15 +451,15 @@ const ProductCard = memo(function ProductCard({
         </div>
       </div>
 
-      <div className="mt-3 flex items-center justify-between gap-2 pl-8">
-        <div className="flex items-center gap-3">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pl-8">
+        <div className="flex items-center gap-2">
           <ProductStatusBadge {...status} />
           <span
-            className={`text-xs ${
+            className={`whitespace-nowrap text-xs ${
               product.stock <= 1 ? "text-gray-300 font-medium" : "text-white"
             }`}
           >
-            Tồn: {product.stock}
+            Tồn:&nbsp;{product.stock}
           </span>
           <HotButton product={product} compact />
         </div>

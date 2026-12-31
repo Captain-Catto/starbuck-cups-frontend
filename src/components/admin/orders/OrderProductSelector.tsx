@@ -93,9 +93,9 @@ export const OrderProductSelector = memo(function OrderProductSelector({
                       <div className="flex-1">
                         <h5 className="font-medium text-white mb-1">{product.name}</h5>
                         <p className="text-sm text-gray-300 mb-1">
-                          {product.productColors?.map((pc) => pc.color?.name).join(", ") || "N/A"}
+                          {product.productColors?.map((pc) => pc.color?.name).join(", ") || "—"}
                           {" • "}
-                          {product.capacity?.name || "N/A"}
+                          {product.capacity?.name || "—"}
                         </p>
                         <p className="text-sm text-gray-400">
                           Còn: {product.stockQuantity} • Giá: {formatCurrency(product.unitPrice)}
@@ -138,9 +138,9 @@ export const OrderProductSelector = memo(function OrderProductSelector({
                 )}
                 <div className="flex-1">
                   <p className="text-sm text-gray-300 mb-1">
-                    {selectedProduct.productColors?.map((pc) => pc.color?.name).join(", ") || "N/A"}
+                    {selectedProduct.productColors?.map((pc) => pc.color?.name).join(", ") || "—"}
                     {" • "}
-                    {selectedProduct.capacity?.name || "N/A"}
+                    {selectedProduct.capacity?.name || "—"}
                   </p>
                   <p className="text-sm text-gray-400 mb-3">
                     Còn: {selectedProduct.stockQuantity} • Giá gốc:{" "}

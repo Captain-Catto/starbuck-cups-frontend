@@ -45,6 +45,8 @@ export interface StatisticsData {
     period: string;
     revenue: number;
   }>;
+  /** What one row of revenueTrend covers */
+  trendUnit?: "day" | "month";
   productAnalytics?: {
     topClickedProducts: Array<{
       productId: string;
@@ -141,8 +143,15 @@ export function invalidateStatisticsCache() {
   statisticsInFlight.clear();
 }
 
-/** With a date ("YYYY-MM-DD"), the period numbers are for that day instead of the current period. */
-export const useStatistics = (period: "day" | "week" | "month" | "year" = "month", date = "") => {
+/** Query string for the time being viewed: the chosen day(s) when there are any, else the period */
+export const statisticsQuery = (period: string, date = "", dateTo = "") =>
+  `period=${period}${date ? `&date=${date}` : ""}${date && dateTo ? `&dateTo=${dateTo}` : ""}`;
+
+/**
+ * With a date ("YYYY-MM-DD"), the period numbers are for that day instead of the current period; with dateTo too,
+ * for all the days from date to dateTo.
+ */
+export const useStatistics = (period: "day" | "week" | "month" | "year" = "month", date = "", dateTo = "") => {
   const statisticsUrl = "/api/admin/dashboard/statistics";
   const [{ data, loading, error }, dispatch] = useReducer(
     statisticsReducer,
@@ -153,8 +162,8 @@ export const useStatistics = (period: "day" | "week" | "month" | "year" = "month
   const hasToken = useAppSelector((state) => Boolean(state.auth.token));
 
   const getCacheKey = useCallback(
-    (selectedPeriod: string) => `${hasToken ? "session" : "guest"}:${date || selectedPeriod}`,
-    [hasToken, date]
+    (selectedPeriod: string) => `${hasToken ? "session" : "guest"}:${date ? `${date}:${dateTo}` : selectedPeriod}`,
+    [hasToken, date, dateTo]
   );
   // What the page shows now, so a slow answer for an earlier choice is not shown over it
   const latestKey = useRef("");
@@ -191,7 +200,7 @@ export const useStatistics = (period: "day" | "week" | "month" | "year" = "month
         }
 
         if (!statisticsInFlight.has(cacheKey) || forceRefresh) {
-          const request = fetch(`${statisticsUrl}?period=${selectedPeriod}${date ? `&date=${date}` : ""}`, {
+          const request = fetch(`${statisticsUrl}?${statisticsQuery(selectedPeriod, date, dateTo)}`, {
             headers: {
               Authorization: `Bearer ${token}`,
               "Content-Type": "application/json",
@@ -234,7 +243,7 @@ export const useStatistics = (period: "day" | "week" | "month" | "year" = "month
         });
       }
     },
-    [getCacheKey, statisticsUrl, date]
+    [getCacheKey, statisticsUrl, date, dateTo]
   );
 
   useEffect(() => {

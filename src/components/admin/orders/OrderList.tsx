@@ -35,15 +35,15 @@ const statusConfig: Record<string, { label: string; color: string }> = {
   cancelled: { label: "Đã hủy", color: "bg-gray-800 text-white" },
 };
 
-const formatDate = (dateString: string) => {
-  return new Date(dateString).toLocaleDateString("vi-VN", {
+// Purchases entered from a customer's page (MUA…) only have a day, stored as noon: show no clock time for them
+const formatDate = (dateString: string, orderNumber?: string) =>
+  new Date(dateString).toLocaleString("vi-VN", {
+    timeZone: "Asia/Ho_Chi_Minh",
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
+    ...(orderNumber?.startsWith("MUA") ? {} : { hour: "2-digit", minute: "2-digit" }),
   });
-};
 
 const LoadingSkeleton = memo(function LoadingSkeleton() {
   return (
@@ -187,7 +187,7 @@ const OrderRow = memo(
           </div>
         </td>
         <td className="px-6 py-4 whitespace-nowrap">
-          <div className="text-sm text-white">{formatDate(order.createdAt)}</div>
+          <div className="text-sm text-white">{formatDate(order.createdAt, order.orderNumber)}</div>
         </td>
         <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
           <Link
@@ -231,7 +231,7 @@ const OrderCard = memo(
                 {order.orderNumber}
               </div>
               <div className="mt-0.5 text-xs text-gray-300">
-                {formatDate(order.createdAt)}
+                {formatDate(order.createdAt, order.orderNumber)}
               </div>
             </div>
             <div className="shrink-0 text-right">

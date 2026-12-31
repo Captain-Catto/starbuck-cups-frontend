@@ -2,10 +2,11 @@
 
 import { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
+import { DatePicker } from "@/components/admin/DatePicker";
 import { PageHeader } from "@/components/admin/PageHeader";
 import StatisticsLoading from "./loading";
 import { ErrorMessage } from "@/components/admin/ErrorMessage";
-import { useStatistics } from "@/hooks/useStatistics";
+import { statisticsQuery, useStatistics } from "@/hooks/useStatistics";
 import {
   useTopClickedProducts,
   useTopConversionProducts,
@@ -114,18 +115,23 @@ const periodButtonClass = (active: boolean) =>
     active ? "bg-gray-700 text-white" : "bg-gray-800 text-gray-400 hover:text-gray-300"
   }`;
 
+const dateInputClass = (active: boolean) =>
+  `h-9 rounded-lg border px-3 text-sm font-medium disabled:opacity-50 ${
+    active ? "border-gray-500 bg-gray-700 text-white" : "border-gray-700 bg-gray-800 text-gray-400"
+  }`;
+
 export default function StatisticsPage() {
   const [period, setPeriod] = useState<"day" | "week" | "month" | "year">("month");
   // A chosen day ("YYYY-MM-DD") takes over from the period; "" when none
   const [date, setDate] = useState("");
-  // What is in the date box, which may be half typed
-  const [dateText, setDateText] = useState("");
+  // The last day of a chosen range that starts at `date`; "" for that one day only
+  const [dateTo, setDateTo] = useState("");
   const [clickedProductsPage, setClickedProductsPage] = useState(1);
   const [conversionProductsPage, setConversionProductsPage] = useState(1);
   const [videoProductsPage, setVideoProductsPage] = useState(1);
   const [enableAnalyticsFetch, setEnableAnalyticsFetch] = useState(false);
   const analyticsSectionRef = useRef<HTMLDivElement | null>(null);
-  const { data, loading, error, fetchStatistics } = useStatistics(period, date);
+  const { data, loading, error, fetchStatistics } = useStatistics(period, date, dateTo);
 
   useEffect(() => {
     if (!data?.productAnalytics || enableAnalyticsFetch) {
@@ -169,13 +175,13 @@ export default function StatisticsPage() {
   const handlePeriodChange = (newPeriod: "day" | "week" | "month" | "year") => {
     setPeriod(newPeriod);
     setDate("");
-    setDateText("");
+    setDateTo("");
   };
 
   const handleDateChange = (value: string) => {
-    setDateText(value);
-    // Typing a year goes through 0002, 0020...: wait for a real day
-    if (value === "" || (value >= FIRST_DAY && value <= vnToday())) setDate(value);
+    setDate(value);
+    // A range cannot end before it starts
+    if (!value || value > dateTo) setDateTo("");
   };
 
   const handleClickedProductsPageChange = (page: number) => {
@@ -207,18 +213,32 @@ export default function StatisticsPage() {
             {label}
           </button>
         ))}
-        <input
-          type="date"
-          aria-label="Xem thống kê của một ngày"
-          title="Chọn một ngày để xem"
-          value={dateText}
-          min={FIRST_DAY}
-          max={vnToday()}
-          onChange={(e) => handleDateChange(e.target.value)}
-          className={`h-9 rounded-lg border px-3 text-sm font-medium [color-scheme:dark] ${
-            date ? "border-gray-500 bg-gray-700 text-white" : "border-gray-700 bg-gray-800 text-gray-400"
-          }`}
-        />
+        <div className="flex items-center gap-2 text-sm text-gray-400">
+          Từ
+          <DatePicker
+            label="Từ ngày"
+            title="Chọn một ngày để xem ngày đó"
+            value={date}
+            min={FIRST_DAY}
+            max={vnToday()}
+            onChange={handleDateChange}
+            className={dateInputClass(Boolean(date))}
+          />
+        </div>
+        <div className="flex items-center gap-2 text-sm text-gray-400">
+          đến
+          <DatePicker
+            label="Đến ngày"
+            title={date ? "Để trống thì chỉ xem một ngày" : "Chọn từ ngày trước"}
+            value={dateTo}
+            min={date || FIRST_DAY}
+            max={vnToday()}
+            openAt={date}
+            disabled={!date}
+            onChange={setDateTo}
+            className={dateInputClass(Boolean(dateTo))}
+          />
+        </div>
       </div>
     </>
   );
@@ -250,11 +270,12 @@ export default function StatisticsPage() {
         data={data.overview}
         period={period}
         date={date}
+        dateTo={dateTo}
         lowStockCount={data.lowStockProducts?.length || 0}
       />
 
       {/* Revenue Trend */}
-      <RevenueTrend data={data.revenueTrend} period={date ? "day" : period} />
+      <RevenueTrend data={data.revenueTrend} unit={data.trendUnit ?? (!date && period === "year" ? "month" : "day")} />
 
       {/* Top Selling Products & Top Customers */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -263,7 +284,7 @@ export default function StatisticsPage() {
       </div>
 
       {/* Order values customers usually buy at */}
-      {data.orderValues && <OrderValueTable data={data.orderValues} />}
+      {data.orderValues && <OrderValueTable data={data.orderValues} timeQuery={statisticsQuery(period, date, dateTo)} />}
 
       {/* Low Stock Products Alert */}
       <LowStockAlert />

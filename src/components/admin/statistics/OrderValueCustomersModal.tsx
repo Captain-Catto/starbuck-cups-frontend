@@ -17,7 +17,16 @@ interface OrderValueCustomer {
 }
 
 /** The customers behind one row of the order value table. A range from 0 means every order. */
-export function OrderValueCustomersModal({ range, onClose }: { range: OrderValueRange; onClose: () => void }) {
+export function OrderValueCustomersModal({
+  range,
+  timeQuery,
+  onClose,
+}: {
+  range: OrderValueRange;
+  /** The time being viewed, as a query string ("period=month"); "" for all time */
+  timeQuery: string;
+  onClose: () => void;
+}) {
   const { from, to } = range;
   const [customers, setCustomers] = useState<OrderValueCustomer[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -25,7 +34,7 @@ export function OrderValueCustomersModal({ range, onClose }: { range: OrderValue
 
   useEffect(() => {
     let cancelled = false;
-    fetch(`/api/admin/dashboard/order-value-customers?from=${from}${to === null ? "" : `&to=${to}`}`, { headers: getAdminAuthHeaders() })
+    fetch(`/api/admin/dashboard/order-value-customers?from=${from}${to === null ? "" : `&to=${to}`}${timeQuery && `&${timeQuery}`}`, { headers: getAdminAuthHeaders() })
       .then(async (response) => {
         const result = await response.json();
         if (!response.ok || !result?.success) throw new Error();
@@ -37,7 +46,7 @@ export function OrderValueCustomersModal({ range, onClose }: { range: OrderValue
     return () => {
       cancelled = true;
     };
-  }, [from, to]);
+  }, [from, to, timeQuery]);
 
   useEffect(() => {
     closeRef.current?.focus();
@@ -63,7 +72,8 @@ export function OrderValueCustomersModal({ range, onClose }: { range: OrderValue
               {customers && ` (${customers.length})`}
             </h3>
             <p className="mt-1 text-sm text-gray-400">
-              {from ? "Số đơn và doanh số chỉ tính các đơn trong khoảng này." : "Tính tất cả đơn đã giao."}
+              {from ? "Số đơn và doanh số chỉ tính các đơn trong khoảng này" : "Tính tất cả đơn đã giao"}
+              {timeQuery ? ", trong thời gian đang xem." : "."}
             </p>
           </div>
           <button

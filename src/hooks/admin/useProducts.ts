@@ -645,7 +645,7 @@ export function useProducts(
       return { type: "out-of-stock", label: "Hết hàng" };
     }
     if (product.stock <= 1) {
-      return { type: "low-stock", label: "Sắp hết hàng" };
+      return { type: "low-stock", label: "Sắp hết" };
     }
     return { type: "active", label: "Hoạt động" };
   }, []);

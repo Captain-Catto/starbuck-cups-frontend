@@ -70,15 +70,15 @@ export const OrderItemsList = memo(function OrderItemsList({
                   <div className="text-sm text-gray-300 space-y-1">
                     <div>
                       <span className="font-medium">Màu sắc: </span>
-                      {item.productSnapshot.colors?.map((c) => c.name).join(" - ") || "N/A"}
+                      {item.productSnapshot.colors?.map((c) => c.name).join(" - ") || "—"}
                     </div>
                     <div>
                       <span className="font-medium">Dung tích: </span>
-                      {item.productSnapshot.capacity?.name || "N/A"}
+                      {item.productSnapshot.capacity?.name || "—"}
                     </div>
                     <div>
                       <span className="font-medium">Danh mục: </span>
-                      {item.productSnapshot.categories?.map((c) => c.name).join(" - ") || "N/A"}
+                      {item.productSnapshot.categories?.map((c) => c.name).join(" - ") || "—"}
                     </div>
                   </div>
                 </div>

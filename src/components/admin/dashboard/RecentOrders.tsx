@@ -86,7 +86,7 @@ const OrderRow = memo(function OrderRow({
       <div className="flex-1">
         <div className="flex items-center gap-3 mb-2">
           <span className="text-sm font-medium text-white hover:text-blue-400 transition-colors">
-            #{order.id.slice(0, 8)}...
+            {order.orderNumber ? `#${order.orderNumber}` : `#${order.id.slice(0, 8)}…`}
           </span>
           <ExternalLink className="size-3 text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity" />
         </div>

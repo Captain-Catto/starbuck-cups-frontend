@@ -8,10 +8,11 @@ interface RevenueTrendItem {
 
 interface RevenueTrendProps {
   data: RevenueTrendItem[];
-  period: string;
+  /** What one row covers */
+  unit: "day" | "month";
 }
 
-export function RevenueTrend({ data, period }: RevenueTrendProps) {
+export function RevenueTrend({ data, unit }: RevenueTrendProps) {
   return (
     <Card>
       <CardHeader>
@@ -26,11 +27,10 @@ export function RevenueTrend({ data, period }: RevenueTrendProps) {
               className="flex items-center justify-between p-3 border border-gray-700 rounded bg-gray-800/50"
             >
               <span className="font-medium text-white">
-                {/* Rows are per day, or per month in the year view */}
                 {new Date(item.period).toLocaleDateString("vi-VN", {
                   year: "numeric",
                   month: "long",
-                  ...(period !== "year" && { day: "numeric" }),
+                  ...(unit === "day" && { day: "numeric" }),
                 })}
               </span>
               <span className="font-bold text-green-400">

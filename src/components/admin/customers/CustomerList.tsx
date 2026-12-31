@@ -155,7 +155,37 @@ export function CustomerList({
 
   return (
     <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
-      <div className="overflow-x-auto">
+      {/* Phone: one card per customer instead of the 11-column table */}
+      <ul className="divide-y divide-gray-700 md:hidden">
+        {sortedCustomers.map((customer, index) => {
+          const days = customer.lastOrderDate ? vnDaysSince(customer.lastOrderDate) ?? 0 : null;
+          const quiet = days !== null && days >= INACTIVE_DAYS;
+          const tier = customerTier(customer.totalSpent, thresholds);
+          const phone = customer.customerPhones?.[0]?.phoneNumber;
+          return (
+            <li key={customer.id} className={quiet ? "border-l-2 border-red-500 bg-red-950/40" : ""}>
+              <Link href={`/admin/customers/${customer.id}`} className="block px-4 py-3 active:bg-gray-700">
+                <div className="flex items-center gap-2">
+                  <span className="w-6 shrink-0 text-right text-xs tabular-nums text-gray-500">{index + 1}</span>
+                  <span className="min-w-0 flex-1 truncate font-medium text-white">{customer.fullName || "Chưa có tên"}</span>
+                  <span className={`shrink-0 rounded-full border px-2 py-0.5 text-xs font-semibold ${tier.className}`}>{tier.label}</span>
+                </div>
+                <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 pl-8 text-xs text-gray-400">
+                  {phone && <span className="text-gray-200">{phone}</span>}
+                  <span>
+                    Doanh số <b className="font-semibold text-white">{formatK(customer.totalSpent || 0)}</b> · {customer._count?.orders || 0} đơn
+                  </span>
+                  <span>Quà {formatK(giftValue(customer, thresholds))}</span>
+                </div>
+                <div className={`mt-0.5 pl-8 text-xs ${quiet ? "font-semibold text-red-400" : "text-gray-400"}`}>
+                  {days === null ? "Chưa có đơn" : `Đơn cuối: ${daysAgoLabel(days)}`}
+                </div>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="hidden overflow-x-auto md:block">
         <table className="min-w-full divide-y divide-gray-700">
           <thead className="bg-gray-700">
             <tr>

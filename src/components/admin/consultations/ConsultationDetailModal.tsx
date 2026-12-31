@@ -85,19 +85,19 @@ export function ConsultationDetailModal({
                 <div>
                   <span className="text-sm text-gray-400">Tên:</span>
                   <p className="text-sm font-medium text-white">
-                    {consultation.customerName || "N/A"}
+                    {consultation.customerName || "—"}
                   </p>
                 </div>
                 <div>
                   <span className="text-sm text-gray-400">Số điện thoại:</span>
                   <p className="text-sm font-medium text-white">
-                    {consultation.phoneNumber || "N/A"}
+                    {consultation.phoneNumber || "—"}
                   </p>
                 </div>
                 <div className="col-span-2">
                   <span className="text-sm text-gray-400">Địa chỉ:</span>
                   <p className="text-sm font-medium text-white">
-                    {consultation.address || "N/A"}
+                    {consultation.address || "—"}
                   </p>
                 </div>
               </div>

@@ -7,7 +7,7 @@ interface OrderCustomerInfoProps {
   editData: EditableOrderData;
   onUpdateAddress: (field: string, value: string) => void;
   onUpdateEditData: (field: keyof EditableOrderData, value: string | number) => void;
-  formatDate: (dateString: string) => string;
+  formatDate: (dateString: string, dateOnly?: boolean) => string;
 }
 
 export function OrderCustomerInfo({
@@ -109,16 +109,16 @@ export function OrderCustomerInfo({
           </div>
           <div className="space-y-1">
             <div className="text-sm text-gray-300">
-              <span>Tạo:</span> {formatDate(order.createdAt)}
+              <span>Tạo:</span> {formatDate(order.createdAt, order.orderNumber?.startsWith("MUA"))}
             </div>
             {order.confirmedAt && (
               <div className="text-sm text-gray-300">
-                <span>Xác nhận:</span> {formatDate(order.confirmedAt)}
+                <span>Xác nhận:</span> {formatDate(order.confirmedAt, order.orderNumber?.startsWith("MUA"))}
               </div>
             )}
             {order.completedAt && (
               <div className="text-sm text-gray-300">
-                <span>Hoàn thành:</span> {formatDate(order.completedAt)}
+                <span>Hoàn thành:</span> {formatDate(order.completedAt, order.orderNumber?.startsWith("MUA"))}
               </div>
             )}
           </div>

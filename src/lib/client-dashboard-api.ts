@@ -9,6 +9,7 @@ export interface DashboardStats {
 
 export interface RecentOrder {
   id: string;
+  orderNumber?: string | null;
   customerName: string;
   productName?: string;
   orderType: "product" | "custom";

@@ -25,6 +25,8 @@ interface OverviewCardsProps {
   period: string;
   /** The chosen day ("YYYY-MM-DD"), when one is picked instead of a period */
   date?: string;
+  /** With date: the last day of the chosen range */
+  dateTo?: string;
   lowStockCount: number;
 }
 
@@ -68,9 +70,11 @@ export function OverviewCards({
   data,
   period,
   date,
+  dateTo,
   lowStockCount,
 }: OverviewCardsProps) {
-  const periodLabel = date ? `ngày ${date.split("-").reverse().join("/")}` : getPeriodLabel(period);
+  const day = (value: string) => value.split("-").reverse().join("/");
+  const periodLabel = !date ? getPeriodLabel(period) : dateTo ? `${day(date)} – ${day(dateTo)}` : `ngày ${day(date)}`;
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -134,7 +138,7 @@ export function OverviewCards({
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold text-red-400">{lowStockCount}</div>
-          <p className="text-xs text-gray-400">Sản phẩm có tồn kho &lt; 1</p>
+          <p className="text-xs text-gray-400">Sản phẩm còn 1 cái trở xuống</p>
         </CardContent>
       </Card>
     </div>
