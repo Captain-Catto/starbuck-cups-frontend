@@ -27,6 +27,10 @@ const RedEnvelopeEffect = dynamic(() => import("./RedEnvelopeEffect"), {
   ssr: false,
 });
 
+const SheepEffect = dynamic(() => import("./tet/SheepEffect"), {
+  ssr: false,
+});
+
 export default function EffectManager() {
   const dispatch = useDispatch<AppDispatch>(); // Ensure AppDispatch type exists
   const pathname = usePathname();
@@ -80,7 +84,7 @@ export default function EffectManager() {
 
   const isAdminPage = pathname?.startsWith("/admin");
   // Snow and Santa run everywhere (snow is lighter on phones, see SnowEffect); other pages are excluded from the
-  // admin "excluded paths" setting. Red envelopes stay off the product pages.
+  // admin "excluded paths" setting. Red envelopes and sheep stay off the product pages.
   const isProductPage =
     pathname === "/products" || pathname?.startsWith("/products/");
 
@@ -113,6 +117,7 @@ export default function EffectManager() {
           redEnvelopeSettings={redEnvelopeSettings}
         />
       )}
+      {activeEffects.includes("sheep") && !isProductPage && <SheepEffect />}
     </>
   );
 }

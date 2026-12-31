@@ -24,6 +24,7 @@ import { ThemePanel } from "@/components/admin/settings/ThemePanel";
 import { resolveTheme, themeEffects, type SeasonTheme } from "@/lib/seasonTheme";
 import { SnowSettingsPanel } from "@/components/admin/settings/SnowSettingsPanel";
 import { SantaSettingsPanel } from "@/components/admin/settings/SantaSettingsPanel";
+import { SheepSettingsPanel } from "@/components/admin/settings/SheepSettingsPanel";
 import {
   WatermarkSettingsPanel,
   ProductWatermarkSettings,
@@ -253,7 +254,7 @@ function SettingsForm({
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Giao diện &amp; Hiệu ứng</h1>
           <p className="text-gray-500 mt-1">
-            Chọn giao diện theo mùa và chỉnh hiệu ứng Lì xì, Tuyết rơi, Ông già Noel
+            Chọn giao diện theo mùa và chỉnh hiệu ứng Lì xì, Cừu rơi, Tuyết rơi, Ông già Noel
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -325,6 +326,13 @@ function SettingsForm({
           santaSettings={localSettings.santaSettings}
           toggleEffect={toggleEffect}
           updateSanta={updateSanta}
+        />
+
+        {/* Tết sheep */}
+        <SheepSettingsPanel
+          enabled={localSettings.enabled}
+          activeEffects={localSettings.activeEffects}
+          toggleEffect={toggleEffect}
         />
       </div>
 

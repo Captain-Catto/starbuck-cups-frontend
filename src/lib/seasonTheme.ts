@@ -20,8 +20,8 @@ export const SEASON_THEMES: {
   {
     key: "tet",
     label: "Tết",
-    description: "Đèn lồng, hoa mai, làng quê có cây nêu, đếm ngược Tết, lì xì rơi",
-    effects: ["redEnvelope"],
+    description: "Đèn lồng, hoa mai, làng quê có cây nêu, đếm ngược Tết, lì xì và cừu rơi",
+    effects: ["redEnvelope", "sheep"],
   },
 ];
 

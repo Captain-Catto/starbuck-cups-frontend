@@ -2,7 +2,7 @@ import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
 import type { SeasonTheme } from "@/lib/seasonTheme";
 
 // Types
-export type EffectType = "snow" | "redEnvelope" | "santa";
+export type EffectType = "snow" | "redEnvelope" | "santa" | "sheep";
 
 export interface RedEnvelopeSettings {
   fallSpeed: number;
